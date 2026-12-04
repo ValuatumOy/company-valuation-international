@@ -1,47 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { businessId, orderCountries, type OrderCompany, type OrderCountry } from "@/lib/order-countries";
+import { CompanyFallback, CompanySearch } from "./company-search";
+import { CountryQuoteSearch } from "./country-quote-search";
 
-export function CountryOrder({ country, enabled }: { country: OrderCountry; enabled: boolean }) {
+export function CountryOrder({ country, enabled, testPromotionEnabled = false, cancelled = false }: { country: OrderCountry; enabled: boolean; testPromotionEnabled?: boolean; cancelled?: boolean }) {
   const spec = orderCountries[country];
-  const contact = `/contact-international?country=${spec.name}`;
-  const [companies, setCompanies] = useState<OrderCompany[]>([]);
   const [selected, setSelected] = useState<OrderCompany | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState("");
   const [notices, setNotices] = useState<string[]>([]);
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setLoading(true); setError(""); setSelected(null);
-    const query = String(new FormData(event.currentTarget).get("query") || "");
+  const [query, setQuery] = useState("");
+  const queryInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!cancelled) return;
     try {
-      const response = await fetch(`/api/order/${spec.slug}/search?${new URLSearchParams({ q: query })}`);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      setCompanies(data.companies); setSearched(true);
-    } catch (error) { setError(error instanceof Error ? error.message : "Search could not be completed. Please retry."); }
-    finally { setLoading(false); }
+      const storageKey = `order-query-${spec.slug}`;
+      const savedQuery = sessionStorage.getItem(storageKey);
+      if (savedQuery) {
+        sessionStorage.removeItem(storageKey);
+        const frame = requestAnimationFrame(() => { setQuery(savedQuery); queryInput.current?.focus(); });
+        return () => cancelAnimationFrame(frame);
+      }
+    } catch {
+      // Checkout can return even when browser storage is unavailable.
+    }
+  }, [cancelled, spec.slug]);
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    setSelected(null);
+    setError("");
+    setNotices([]);
   }
+
   async function checkout(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!selected) return;
-    const form = new FormData(event.currentTarget); setLoading(true); setError("");
+    event.preventDefault(); if (!selected || checkingOut) return;
+    const form = new FormData(event.currentTarget); setCheckingOut(true); setError("");
     try {
-      const response = await fetch(`/api/order/${spec.slug}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fid: selected.fid, code: businessId(selected.company_code), email: form.get("email"), input: form.get("input"), website: form.get("website"), acknowledged: notices.length > 0 }) });
+      const response = await fetch(`/api/order/${spec.slug}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fid: selected.fid, code: businessId(selected.company_code), email: form.get("email"), input: form.get("input"), website: form.get("website"), acknowledged: notices.length > 0, ...(testPromotionEnabled ? { testPromotionCode: form.get("testPromotionCode") } : {}) }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      if (data.notices?.length) { setNotices(data.notices); setLoading(false); return; }
+      if (data.notices?.length) { setNotices(data.notices); setCheckingOut(false); return; }
       const url = new URL(data.url);
       if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") throw new Error("Checkout could not be opened. Please retry.");
+      try { sessionStorage.setItem(`order-query-${spec.slug}`, query); }
+      catch { /* Continue to payment if browser storage is unavailable. */ }
       window.location.assign(url.href);
-    } catch (error) { setError(error instanceof Error ? error.message : "Checkout could not be opened. Please retry."); setLoading(false); }
+    } catch (error) { setError(error instanceof Error && error.message ? error.message : "Checkout could not be opened. Please retry."); setCheckingOut(false); }
   }
-  if (!enabled) return <section className="order-panel"><h2>Request your report</h2><p>Online ordering is not available here yet. Our team can confirm the company data and prepare an English report.</p><Link className="button" href={contact}>Request report</Link></section>;
-  return <section className="order-panel"><h2>Find your company</h2><form className="order-search" onSubmit={search}><label className="form-field">Company name or {spec.idName}<input name="query" minLength={3} maxLength={100} required autoComplete="off" /></label><button className="button" disabled={loading} type="submit">{loading ? "Please wait…" : "Search companies"}</button></form>
-    {error && <p className="order-error" role="alert">{error}</p>}
-    {searched && !companies.length && <p role="status">No matching company was found. Try its {spec.idHint} or <Link className="text-link" href={contact}>request a report</Link>.</p>}
-    {!!companies.length && <ul className="company-results" aria-label="Matching companies">{companies.map(company => <li key={`${company.fid}:${company.company_code}`}><button type="button" aria-pressed={selected?.fid === company.fid} onClick={() => { setSelected(company); setError(""); setNotices([]); }}><strong>{company.company_name}</strong><span>{spec.idShort} {businessId(company.company_code)} · {company.industry_text || `${spec.adjective} company`}</span></button></li>)}</ul>}
-    {selected && <form className="contact-form" onSubmit={checkout} key={selected.fid}><h2>{selected.company_name}</h2><p>English valuation report · €79 including applicable VAT. Payment is in EUR; the report uses the company’s reporting currency. Company data is checked before checkout opens.</p><p>After payment, review and edit the revenue and operating-profit forecast before starting your report.</p><label className="form-field">Email for your report<input name="email" type="email" autoComplete="email" required maxLength={200} /></label><label className="form-field">Company context or valuation assumptions (optional)<textarea name="input" rows={4} maxLength={4000} /></label><label className="sr-only" aria-hidden="true">Leave empty<input name="website" tabIndex={-1} autoComplete="off" /></label>{!!notices.length && <div className="order-notices" role="status"><h3>Before you pay</h3><ul>{notices.map(notice => <li key={notice}>{notice}</li>)}</ul></div>}<button className="button" type="submit" disabled={loading}>{loading ? spec.checking : notices.length ? "I understand, continue to payment" : "Continue to secure payment"}</button></form>}
-  </section>;
+
+  if (!enabled) return (
+    <>
+      <p role="status">Online ordering is not available right now. Find the company and request a quote instead. We reply within one business day.</p>
+      <CountryQuoteSearch country={country} />
+    </>
+  );
+  return (
+    <section className="search-panel" aria-labelledby="company-search-title">
+      {cancelled && <p className="order-notices" role="status">Checkout was cancelled. Choose the company again to continue. If you already paid, use the confirmation link from your order.</p>}
+      <h2 id="company-search-title">Find a {spec.adjective} company</h2>
+      <CompanySearch
+        country={country}
+        inputRef={queryInput}
+        query={query}
+        onQueryChange={updateQuery}
+        onSelect={(company) => { setQuery(company.company_name); setSelected(company); setError(""); setNotices([]); }}
+        selected={selected}
+        disabled={checkingOut}
+        fallback={<CompanyFallback country={country} query={query} />}
+      />
+      {selected && (
+        <form className="order-form" onSubmit={checkout} key={selected.fid}>
+          <label className="form-field">Email for this order<input name="email" type="email" autoComplete="email" required maxLength={200} readOnly={checkingOut} /></label>
+          <label className="form-field">Company context or valuation assumptions (optional)<textarea name="input" rows={3} maxLength={4000} readOnly={checkingOut} /></label>
+          {testPromotionEnabled && <label className="form-field">Internal TEST promotion code<input name="testPromotionCode" autoComplete="off" maxLength={100} readOnly={checkingOut} /></label>}
+          <label className="sr-only" aria-hidden="true">Leave empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
+          {!!notices.length && <div className="order-notices" role="status"><h3>Before you pay</h3><ul>{notices.map((notice) => <li key={notice}>{notice}</li>)}</ul></div>}
+          {error && (
+            <div className="order-error" role="alert">
+              <p>{error}</p>
+              <CompanyFallback country={country} query={selected.company_name} identifier={businessId(selected.company_code)} />
+            </div>
+          )}
+          <button className={error ? "button button-outline" : "button"} type="submit" disabled={checkingOut}>{checkingOut ? spec.checking : error ? "Try again" : notices.length ? "I understand, continue to payment" : "Continue to payment · €79"}</button>
+          <p className="form-note" role="status">
+            {checkingOut
+              ? "We check the company’s data before payment opens. This can take a minute or two. Keep this page open."
+              : "We check the company’s data first. You pay only if it is available. The available years and forecast quality vary by company, and the result is an estimate."}
+          </p>
+        </form>
+      )}
+      <p className="form-note"><Link href="/privacy-policy">How we handle your data</Link></p>
+    </section>
+  );
 }

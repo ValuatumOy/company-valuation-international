@@ -2,21 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Arrow, Mark } from "./icon";
 
 const links = [
-  { label: "Solutions", href: "/#solutions" },
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "Resources", href: "/resources" },
-  { label: "About us", href: "/about-us" },
+  { label: "Sample reports", href: "/sample-report" },
+  { label: "Prices", href: "/#how-it-works" },
+  { label: "Calculator", href: "/company-valuation-calculator" },
+  { label: "Guides", href: "/resources" },
+  { label: "Help", href: "/support" },
 ];
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const path = usePathname();
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={(event) => {
+      if (open && event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }}>
       <Link className="brand" href="/" onClick={() => setOpen(false)}>
         <Mark />
         <span>
@@ -45,9 +52,11 @@ export function Header() {
           Get a valuation <Arrow />
         </a>
         <button
+          ref={toggle}
+          type="button"
           className="menu-toggle"
           aria-expanded={open}
-          aria-controls="mobile-navigation"
+          aria-controls={open ? "mobile-navigation" : undefined}
           aria-label={open ? "Close navigation" : "Open navigation"}
           title={open ? "Close navigation" : "Open navigation"}
           onClick={() => setOpen(!open)}

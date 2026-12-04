@@ -1,393 +1,136 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Arrow, Mark } from "@/components/icon";
+import { Arrow } from "@/components/icon";
 import { Faq, homeFaqs } from "@/components/faq";
 import { JsonLd } from "@/components/json-ld";
-import { pageMetadata, serviceLinks } from "@/lib/site";
-import { ReportExamples } from "@/components/report-examples";
+import { OfferTable } from "@/components/offer-facts";
+import { ReportPreview } from "@/components/report-preview";
+import { countryLinks } from "@/lib/offers";
+import { countryOrderLinksEnabled, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata(
   "Company Valuation | Understand Your Business Value",
-  "Understand what your business is worth. Upload a PDF statement, enter financials or use Finnish and Danish company data to create a valuation report.",
+  "Find a Danish, Swedish, Norwegian or Finnish company, upload a financial statement or request a quote for another country. Read sample valuation reports.",
   "/",
 );
 
-const solutions = [
-  {
-    name: "Upload a financial statement",
-    description:
-      "Extract financial figures from a PDF statement, review the forecasts and create a valuation report.",
-    href: "/solutions/pdf-based-company-valuation",
-    action: "Explore PDF valuation",
-    type: "pdf",
-  },
-  {
-    name: "Value a Finnish company",
-    description:
-      "Search for a Finnish company and order its valuation report at arvonmaaritys.fi, our Finnish service.",
-    href: serviceLinks.finland,
-    action: "Visit arvonmaaritys.fi",
-    type: "finland",
-  },
-  {
-    name: "Value a Danish company",
-    description:
-      "Search 400,000+ Danish companies at creditreports.dk, our Danish service. Every company has a free company view.",
-    href: serviceLinks.denmark,
-    action: "Visit creditreports.dk",
-    type: "denmark",
-  },
-  {
-    name: "Value an international company",
-    description:
-      "Request a report for a company outside Finland and Denmark. You get a quote within one business day and the PDF report 2–3 business days after you accept.",
-    href: "/solutions/international-company-valuation",
-    action: "Explore international reports",
-    type: "international",
-  },
+const reportPrice = countryOrderLinksEnabled ? "English report, €79" : "English report by quote";
+
+const countries = [
+  { name: "Denmark", terms: reportPrice, href: countryLinks.DK },
+  { name: "Sweden", terms: reportPrice, href: countryLinks.SE },
+  { name: "Norway", terms: "First report free", href: countryLinks.NO },
+  { name: "Finland", terms: "Order at arvonmaaritys.fi", href: countryLinks.FI },
 ];
 
-function SolutionArt({ type }: { type: string }) {
-  if (type === "pdf")
-    return (
-      <div className="solution-art pdf-art" aria-hidden="true">
-        <div className="art-document">
-          <span>Annual report</span>
-          <strong>
-            Financial
-            <br />
-            statements
-          </strong>
-          <div className="art-lines">
-            <i />
-            <i />
-            <i />
-          </div>
-          <small>PDF</small>
-        </div>
-        <div className="art-arrow">
-          <Arrow />
-        </div>
-        <div className="art-report">
-          <Mark />
-          <span>Valuation</span>
-          <div className="art-sparkline">
-            <svg viewBox="0 0 120 50">
-              <path d="M0 45 20 36 40 39 60 22 80 26 100 9 120 1" />
-            </svg>
-          </div>
-        </div>
-      </div>
-    );
-  return (
-    <div className={`solution-art ${type}-art`} aria-hidden="true">
-      <div className="country-lines" />
-      <div className="country-disc">
-        {type === "international" ? (
-          <svg className="globe" viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="20" />
-            <ellipse cx="24" cy="24" rx="9" ry="20" />
-            <path d="M4 24h40M7 14h34M7 34h34" />
-          </svg>
-        ) : (
-          <div className={`flag flag-${type}`} />
-        )}
-      </div>
-      <div className="country-data">
-        <span>Company data</span>
-        <div>
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
-    </div>
-  );
-}
+const otherRoutes = [
+  { name: "I have a PDF statement", terms: "First report free", href: "/solutions/pdf-based-company-valuation" },
+  { name: "I have the figures", terms: "Enter them yourself", href: "/solutions/manual-data-input-company-valuation" },
+  { name: "I want a rough estimate", terms: "Free calculator", href: "/company-valuation-calculator" },
+  { name: "Another country", terms: "Quote in one business day", href: "/solutions/international-company-valuation" },
+];
+
+const guides = [
+  { title: "What is company valuation?", href: "/resources/company-valuation/what-is-company-valuation" },
+  { title: "How the methods work", href: "/resources/company-valuation/methods" },
+  { title: "When to value a company", href: "/solutions/why-do-you-need-company-valuation" },
+];
 
 export default function Home() {
   return (
     <main id="main">
       <section className="hero">
         <div className="hero-copy">
-          <h1>
-            Understand what
-            <br />
-            your business
-            <br />
-            is worth.
-          </h1>
+          <h1>What is your company worth?</h1>
           <p>
-            Estimate business value from financial statements and forecasts.
-            Review the assumptions and use the report to prepare for a sale,
-            investment or ownership change.
+            Get a valuation report with the forecast, the methods and the assumptions behind the estimate.
           </p>
-          <div className="actions" data-ui-actions>
-            <a className="button" href="#solutions">
-              Find your valuation <Arrow />
-            </a>
-            <Link className="button button-outline" href="/sample-report">
-              Explore a sample report <Arrow diagonal />
-            </Link>
+        </div>
+        <nav className="start-panel" id="solutions" aria-labelledby="start-title">
+          <h2 id="start-title">Where is the company registered?</h2>
+          <div className="country-grid">
+            {countries.map((country) => {
+              const external = country.href.startsWith("https:");
+              return (
+                <Link
+                  className="country-card"
+                  key={country.name}
+                  href={country.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                >
+                  <h3>{country.name} <Arrow diagonal={external} /></h3>
+                  <p>{country.terms}</p>
+                </Link>
+              );
+            })}
           </div>
-        </div>
-        <Link className="hero-reports" href="/sample-report">
-          <Image className="hero-report hero-report-left" src="/reports/covers/harvia-oyj.webp" alt="" width={827} height={1170} sizes="300px" />
-          <Image className="hero-report hero-report-right" src="/reports/covers/jysk-as-english-example.webp" alt="" width={827} height={1170} sizes="300px" />
-          <Image className="hero-report" src="/reports/covers/nvidia-english-example.webp" alt="Sample valuation reports" width={827} height={1170} sizes="(max-width: 600px) 75vw, 360px" preload />
-        </Link>
-      </section>
-      <section className="expertise-strip" aria-label="Valuatum expertise">
-        <p>
-          Founded by financial analysts.
-          <br />
-          <strong>Valuation software from Valuatum.</strong>
-        </p>
-        <div>
-          <span>Established</span>
-          <strong>2000</strong>
-        </div>
-        <div>
-          <span>Approach</span>
-          <strong>Multiple methods</strong>
-        </div>
-        <div>
-          <span>Your analysis</span>
-          <strong>Editable assumptions</strong>
-        </div>
-      </section>
-      <section className="solutions section" id="solutions">
-        <div className="section-heading">
-          <div>
-            <h2>
-              Start with the
-              <br />
-              data you have.
-            </h2>
-          </div>
-        </div>
-        <div className="solution-grid">
-          {solutions.map((solution) => (
-            <article className="solution-card" key={solution.type}>
-              <SolutionArt type={solution.type} />
-              <div className="solution-card-copy">
-                <h3>{solution.name}</h3>
-                <p>{solution.description}</p>
-                {solution.href.startsWith("https:") ? (
-                  <a className="text-link" href={solution.href} target="_blank" rel="noopener noreferrer">
-                    {solution.action}<Arrow diagonal />
-                  </a>
-                ) : <Link className="text-link" href={solution.href}>
-                  {solution.action}
-                  <Arrow diagonal />
-                </Link>}
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="manual-route">
-          <div>
-            <span className="manual-symbol" aria-hidden="true">
-              +
-            </span>
-            <p>
-              <strong>Prefer to enter your figures?</strong>
-              <span>Build the analysis yourself with manual data input.</span>
-            </p>
-          </div>
-          <Link
-            className="text-link"
-            href="/solutions/manual-data-input-company-valuation"
-          >
-            Explore manual input <Arrow diagonal />
-          </Link>
-        </div>
-      </section>
-      <section className="clarity-section">
-        <div className="clarity-copy">
-          <h2>
-            See what drives
-            <br />
-            the estimated value.
-          </h2>
-          <p>
-            Compare methods and review forecasts for growth, margins and
-            investment. Test how changing those assumptions affects the
-            valuation.
-          </p>
-          <Link
-            className="button button-light"
-            href="/resources/company-valuation/methods"
-          >
-            Understand the methods <Arrow />
-          </Link>
-        </div>
-        <div className="clarity-visual">
-          <div className="value-range-card">
-            <div>
-              <span>Compare valuation methods</span>
-            </div>
-            <div className="range-row">
-              <span>Discounted cash flow</span>
-              <div>
-                <i />
-              </div>
-            </div>
-            <div className="range-row">
-              <span>Earnings multiples</span>
-              <div>
-                <i />
-              </div>
-            </div>
-            <div className="range-row">
-              <span>Asset-based value</span>
-              <div>
-                <i />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="process-section section" id="how-it-works">
-        <div className="section-heading">
-          <div>
-            <h2>
-              From financial data
-              <br />
-              to a valuation report.
-            </h2>
-          </div>
-        </div>
-        <div className="process-grid">
-          <article>
-            <span className="step-number">01</span>
-            <h3>Bring the financials</h3>
-            <p>
-              Upload a PDF, enter figures or search for available company data.
-              Review the source numbers before moving on.
-            </p>
-          </article>
-          <article>
-            <span className="step-number">02</span>
-            <h3>Explore the assumptions</h3>
-            <p>
-              Review the forecasts and valuation methods. Adjust inputs in the
-              valuation tool and compare scenarios.
-            </p>
-          </article>
-          <article>
-            <span className="step-number">03</span>
-            <h3>Create your report</h3>
-            <p>
-              Use the report to explain the estimated value in a sale,
-              acquisition or investment discussion.
-            </p>
-          </article>
-        </div>
-        <Link className="text-link" href="/solutions/pdf-based-company-valuation">
-          Upload a financial statement <Arrow />
-        </Link>
-      </section>
-      <section className="section examples-section" id="company-examples">
-        <div className="section-heading">
-          <h2>
-            Read a sample
-            <br />valuation report.
-          </h2>
-          <ul className="report-checklist">
-            <li><span aria-hidden="true">✓</span> Financial history and key metrics</li>
-            <li><span aria-hidden="true">✓</span> Forecasts and scenario assumptions</li>
-            <li><span aria-hidden="true">✓</span> Valuation methods and comparisons</li>
+          <ul className="route-list">
+            {otherRoutes.map((route) => (
+              <li key={route.href}>
+                <Link href={route.href}>
+                  <strong>{route.name}</strong>
+                  <span>{route.terms}</span>
+                  <Arrow />
+                </Link>
+              </li>
+            ))}
           </ul>
-        </div>
-        <ReportExamples />
+        </nav>
+        <Link className="hero-reports" href="/sample-report">
+          <span className="hero-covers">
+            <Image className="hero-report hero-report-left" src="/reports/covers/harvia-oyj.webp" alt="" width={827} height={1170} sizes="220px" />
+            <Image className="hero-report hero-report-right" src="/reports/covers/jysk-as-english-example.webp" alt="" width={827} height={1170} sizes="220px" />
+            <Image className="hero-report" src="/reports/covers/nvidia-english-example.webp" alt="" width={827} height={1170} sizes="(max-width: 600px) 45vw, 260px" preload />
+          </span>
+          <span className="text-link">Read a sample report <Arrow /></span>
+        </Link>
       </section>
-      <section className="resources-section section">
+      <section className="section" id="report">
         <div className="section-heading">
-          <div>
-            <h2>
-              Learn how
-              <br />businesses are valued.
-            </h2>
-          </div>
-          <Link className="text-link" href="/resources">
-            All valuation guides <Arrow />
-          </Link>
+          <h2>What the report shows</h2>
+          <Link className="text-link" href="/sample-report">All sample reports <Arrow /></Link>
         </div>
-        <div className="resource-grid">
-          <Link
-            className="resource-tile"
-            href="/resources/company-valuation/what-is-company-valuation"
-          >
-            <span className="guide-art guide-art-value" aria-hidden="true">
-              <span>value</span>
-              <i />
-            </span>
-            <h3>What is company valuation?</h3>
-            <p>
-              Understand business value and the difference between a valuation
-              and a sale price.
-            </p>
-          </Link>
-          <Link
-            className="resource-tile"
-            href="/resources/company-valuation/methods"
-          >
-            <span className="guide-art guide-art-methods" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <span>DCF</span>
-            </span>
-            <h3>How company valuation works</h3>
-            <p>
-              Explore discounted cash flow, multiples and asset-based
-              approaches.
-            </p>
-          </Link>
-          <Link
-            className="resource-tile"
-            href="/solutions/why-do-you-need-company-valuation"
-          >
-            <span className="guide-art guide-art-decision" aria-hidden="true">
-              <svg viewBox="0 0 120 100">
-                <path d="M10 80 40 50 68 62 110 16M86 16h24v24" />
-              </svg>
-            </span>
-            <h3>When to value your company</h3>
-            <p>From ownership changes to investment and strategic planning.</p>
-          </Link>
+        <ReportPreview />
+      </section>
+      <section className="section" id="how-it-works">
+        <div className="section-heading">
+          <h2>Price and delivery</h2>
         </div>
+        <OfferTable />
+        <p className="preview-source">
+          A valuation is an estimate based on financial data and assumptions. An agreed sale price can differ.
+        </p>
       </section>
       <section className="faq-section">
         <div className="faq-heading">
-          <h2>
-            Choosing your
-            <br />
-            valuation service.
-          </h2>
+          <h2>Common questions</h2>
           <Link className="text-link" href="/support/faq">
-            All frequently asked questions <Arrow />
+            All questions <Arrow />
           </Link>
         </div>
         <Faq items={homeFaqs} />
       </section>
-      <section className="closing-cta">
-        <div>
-          <h2>
-            Choose a service
-            <br />
-            for your company.
-          </h2>
+      <section className="section guides-section">
+        <div className="section-heading">
+          <h2>Learn how businesses are valued</h2>
         </div>
+        <ul className="route-list guide-list">
+          {guides.map((guide) => (
+            <li key={guide.href}>
+              <Link href={guide.href}><strong>{guide.title}</strong><Arrow /></Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="closing-cta">
+        <h2>Start with your company</h2>
         <div>
           <a className="button" href="#solutions">
-            Find your valuation <Arrow />
+            Choose a country <Arrow />
           </a>
           <Link className="text-link" href="/contact-international">
-            Talk to our team <Arrow diagonal />
+            Request a quote <Arrow />
           </Link>
         </div>
       </section>

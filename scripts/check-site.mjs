@@ -25,6 +25,9 @@ export const legacyPaths = [
 ];
 
 export const legacyRedirects = {
+  "/estimator-premium": "/solutions/manual-data-input-company-valuation",
+  "/business-valuation-tool-key-features": "/solutions/manual-data-input-company-valuation/key-features",
+  "/support/user-manual": "/solutions/manual-data-input-company-valuation/user-manual",
   "/company-valuation":
     "/resources/company-valuation/what-is-company-valuation",
   "/company-valuation-methods": "/resources/company-valuation/methods",

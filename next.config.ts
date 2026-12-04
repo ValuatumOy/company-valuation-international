@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.company-valuation.com" }],
+        destination: "https://company-valuation.com/:path*",
+        permanent: true,
+      },
+      {
         source: "/company-valuation",
         destination: "/resources/company-valuation/what-is-company-valuation",
         permanent: true,
@@ -61,6 +67,21 @@ const nextConfig: NextConfig = {
         source: "/user-manual",
         destination:
           "/solutions/manual-data-input-company-valuation/user-manual",
+        permanent: true,
+      },
+      {
+        source: "/estimator-premium",
+        destination: "/solutions/manual-data-input-company-valuation",
+        permanent: true,
+      },
+      {
+        source: "/business-valuation-tool-key-features",
+        destination: "/solutions/manual-data-input-company-valuation/key-features",
+        permanent: true,
+      },
+      {
+        source: "/support/user-manual",
+        destination: "/solutions/manual-data-input-company-valuation/user-manual",
         permanent: true,
       },
     ];

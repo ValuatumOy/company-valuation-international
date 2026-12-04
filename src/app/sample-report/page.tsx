@@ -6,7 +6,7 @@ import { ReportExamples, reportExamples } from "@/components/report-examples";
 
 export const metadata = pageMetadata(
   "Company Valuation Report Examples",
-  "Read full company valuation reports for NVIDIA, JYSK, Harvia, Gofore and Fiskars: financial history, forecasts, valuation methods and scenarios.",
+  "Read English example reports for NVIDIA and JYSK with report dates, currencies, financial periods and notes on forecast assumptions.",
   "/sample-report",
 );
 
@@ -19,19 +19,21 @@ export default function SampleReport() {
           <Arrow />
           <span>Sample reports</span>
         </nav>
-        <h1>Sample valuation reports.</h1>
+        <h1>Sample valuation reports</h1>
         <p className="intro">
-          Full reports from our valuation service, with financial history,
-          forecasts, valuation methods and scenarios.
+          Read complete reports for real companies. The NVIDIA forecast and scenarios are illustrative.
         </p>
         <ReportExamples />
+        <p className="preview-source">
+          Your report can differ. Its years, forecast and contents depend on the company’s data. Reports from the PDF service and Valuatum Estimator have their own layouts.
+        </p>
         <div className="actions">
-          <Link className="button" href={serviceLinks.reportRequest}>
-            Request an English report <Arrow />
+          <Link className="button" href="/#solutions">
+            Value a company <Arrow />
           </Link>
-          <a className="button button-outline" href={serviceLinks.finland} target="_blank" rel="noopener noreferrer">
-            Order a Finnish report <Arrow diagonal />
-          </a>
+          <Link className="text-link" href={serviceLinks.reportRequest}>
+            Request a quote <Arrow />
+          </Link>
         </div>
       </div>
       <JsonLd
@@ -41,7 +43,7 @@ export default function SampleReport() {
           "@id": `${siteUrl}/sample-report#webpage`,
           url: `${siteUrl}/sample-report`,
           name: "Company valuation report examples",
-          description: "Full Finnish and English PDF valuation reports for NVIDIA, JYSK, Harvia, Gofore and Fiskars.",
+          description: "Dated Finnish and English PDF valuation examples, including the USD NVIDIA illustrative manual case and the DKK JYSK A/S source-model report.",
           inLanguage: "en",
           isPartOf: { "@id": `${siteUrl}/#website` },
           publisher: { "@id": `${siteUrl}/#organization` },

@@ -18,10 +18,10 @@ const html = `<!doctype html><html><head>
   </head><body><h1>Support</h1><a href='/support/faq'>FAQ</a>
   <script>const payload = "<h1>not rendered</h1><a href='/fake'>fake</a>";</script></body></html>`;
 
-test("migration contract preserves all 19 canonical URLs and 11 direct redirects", () => {
+test("migration contract preserves all 19 canonical URLs and 14 direct redirects", () => {
   assert.equal(legacyPaths.length, 19);
   assert.equal(new Set(legacyPaths).size, 19);
-  assert.equal(Object.keys(legacyRedirects).length, 11);
+  assert.equal(Object.keys(legacyRedirects).length, 14);
   for (const destination of Object.values(legacyRedirects)) {
     assert.ok(legacyPaths.includes(destination));
     assert.ok(

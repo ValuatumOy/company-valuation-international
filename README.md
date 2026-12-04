@@ -47,6 +47,10 @@ The project is a review environment by default: every page and response carries 
 
 Only set `SITE_INDEXABLE=true` for production when the real domain is moved. Vercel Preview remains `noindex` even if that flag is enabled. `NEXT_PUBLIC_SITE_URL` defaults to the real domain for canonical/OG URLs. Rebuild after changing either setting.
 
+`ORDER_SITE_URL` overrides the HTTPS origin used by Stripe's success and cancellation links. Without the override, production uses Vercel's stable project domain. Set it to `https://company-valuation.com` at the domain switch. Set `ORDER_LINKS_ENABLED=1` after an approved test order in each country has reached the confirmation email, forecast review and downloadable report.
+
+For approved €0 checkout tests, set the same Stripe promotion ID (`INTERNATIONAL_TEST_PROMOTION_ID`) on the website and pipeline, and a private code (`INTERNATIONAL_TEST_PROMOTION_CODE`) on the website. The optional code field accepts that code and applies the promotion. Checkout opens only if the total is exactly €0. Check that Stripe shows a zero total before confirming. The discount covers the Stripe payment. Production report generation still incurs model usage costs and requires explicit approval.
+
 Use a Vercel preview deployment during development. Do not move the existing domain or publish the production version as part of routine edits.
 
 The current Vercel team is on Hobby. Automatic Git integration with this private organization repository is unavailable on that plan. Authenticated CLI source deployments work. Git metadata from the workstation's commit author also caused a preview permission rejection, so the review deployment was created from the same committed source ZIP in a separate folder, linked to the same project and authenticated Vercel account. Keep the repository private. At the user's explicit request on 14 October 2026, Vercel Authentication was disabled for this website project so its previews are publicly readable. Preserve preview noindex; do not re-enable the login requirement without a new user instruction. Do not upgrade billing or change membership automatically.

@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import Image from "next/image";
-import { contentPages, type ContentPage } from "@/content/pages";
+import { contentPages, type ContentPage, type ContentSection } from "@/content/pages";
 import { Arrow } from "./icon";
 import { ContactForm } from "./contact-form";
 import { JsonLd } from "./json-ld";
-import { canonicalUrl, siteUrl, serviceLinks } from "@/lib/site";
+import { canonicalUrl, countryOrderLinksEnabled, siteUrl, serviceLinks } from "@/lib/site";
+import { countryLinks, offers, type Offer } from "@/lib/offers";
 import { contentBreadcrumbs, contentSchemaType, isValuationArticle } from "@/lib/content-seo";
 import imageSizes from "@/content/image-sizes.json";
 import { ValuationDiagram } from "./valuation-diagram";
+import { NorwegianAccounts } from "./norwegian-accounts";
+import { OfferFacts } from "./offer-facts";
 import { PdfDrop } from "./pdf-drop";
+import { ValuationCalculator } from "./valuation-calculator";
+import { CountryQuoteSearch } from "./country-quote-search";
 
 const actions: Record<string, { label: string; href: string }> = {
   "/solutions/manual-data-input-company-valuation": {
@@ -24,28 +29,130 @@ const actions: Record<string, { label: string; href: string }> = {
     label: "Visit arvonmaaritys.fi",
     href: serviceLinks.finland,
   },
-  "/solutions/danish-company-valuation": {
-    label: "Visit creditreports.dk",
-    href: serviceLinks.denmark,
-  },
   "/solutions/international-company-valuation": {
-    label: "Request report",
+    label: "Request a quote",
     href: serviceLinks.reportRequest,
   },
 };
 
+const pageOffers: Record<string, Offer> = {
+  "/solutions/pdf-based-company-valuation": offers.pdf,
+  "/solutions/manual-data-input-company-valuation": offers.manual,
+  "/solutions/international-company-valuation": offers.other,
+};
+
+const legacyNote = "Earlier interface. Your screen may look different.";
+const sizes = imageSizes as Record<string, { width: number; height: number }>;
+
+function SectionImage({ image, collapsed }: { image: NonNullable<ContentSection["image"]>; collapsed: boolean }) {
+  const figure = (
+    <figure className="legacy-figure">
+      <Image
+        src={image.src}
+        alt={image.alt}
+        width={sizes[image.src]?.width || 1000}
+        height={sizes[image.src]?.height || 650}
+        sizes="(max-width: 800px) 90vw, 760px"
+        style={{ width: "100%", height: "auto" }}
+      />
+      <figcaption>{legacyNote}</figcaption>
+    </figure>
+  );
+  return collapsed ? <details className="legacy-details"><summary>Show a screenshot</summary>{figure}</details> : figure;
+}
+
+function SectionBody({ section, collapsed }: { section: ContentSection; collapsed: boolean }) {
+  return (
+    <>
+      {section.paragraphs?.map((text, i) => (
+        <p key={i}>{text}</p>
+      ))}
+      {section.bullets && (
+        <ul>
+          {section.bullets.map((text, i) => (
+            <li key={i}>{text}</li>
+          ))}
+        </ul>
+      )}
+      {section.facts && (
+        <dl className="offer-facts company-facts">
+          {section.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      )}
+      {section.diagram && <ValuationDiagram kind={section.diagram} />}
+      {section.image && <SectionImage image={section.image} collapsed={collapsed} />}
+      {section.video && (
+        <figure className="video-figure">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${section.video.id}`}
+            title={section.video.title}
+            width="760"
+            height="428"
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+          <figcaption>Playing this video connects to YouTube.</figcaption>
+        </figure>
+      )}
+      {section.links && (
+        <div className="article-links">
+          {section.links.map((link, i) => (
+            <a
+              href={link.href}
+              key={i}
+              target={link.href.startsWith("http") ? "_blank" : undefined}
+              rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+            >
+              {link.label}
+              <Arrow diagonal={link.href.startsWith("http")} />
+            </a>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function PageTool({ page }: { page: ContentPage }) {
+  const country = page.orderCountry;
+  const offer = country ? offers[country] : pageOffers[page.path];
+  if (!offer) return null;
+  const orderOnline = country && country !== "NO" && countryOrderLinksEnabled;
+  return (
+    <div className={country || page.path.includes("pdf-based") ? "search-layout" : undefined}>
+      {country === "NO" ? <NorwegianAccounts />
+        : orderOnline ? (
+          <section className="search-panel" id="company-search">
+            <h2>Check a company and order</h2>
+            <p>Search by name or registration number. We check the company’s data before you pay.</p>
+            <a className="button" href={countryLinks[country]}>
+              {country === "DK" ? "Search Danish companies" : "Search Swedish companies"} <Arrow />
+            </a>
+          </section>
+        )
+        : country ? <CountryQuoteSearch country={country} />
+        : page.path.includes("pdf-based") ? <PdfDrop /> : null}
+      <OfferFacts offer={offer} />
+    </div>
+  );
+}
+
 export function ContentPageView({ page }: { page: ContentPage }) {
   const action = actions[page.path];
+  const { sections } = page;
   const related = page.related
     ?.map((path) => contentPages.find((item) => item.path === path))
     .filter((item): item is ContentPage => !!item);
   const isContact = page.path === "/contact-international";
-  const hasPdfDrop = page.path === "/solutions/pdf-based-company-valuation" || page.path === "/solutions/international-company-valuation";
+  const isFaq = page.path === "/support/faq";
   const isFinland = page.path === "/solutions/finnish-company-valuation" || page.path === "/contact-finland";
-  const sizes = imageSizes as Record<string, { width: number; height: number }>;
+  const showContents = !isFaq && sections.length > 4;
+  const collapsed = page.path !== "/solutions/manual-data-input-company-valuation/user-manual" && page.path !== "/about-us";
   const breadcrumbs = contentBreadcrumbs(page, contentPages);
   const isArticle = isValuationArticle(page);
-  const faqSections = page.sections.filter(
+  const faqSections = sections.filter(
     (section) => section.title.endsWith("?") && (section.paragraphs?.length || section.bullets?.length),
   );
   return (
@@ -61,10 +168,11 @@ export function ContentPageView({ page }: { page: ContentPage }) {
             </span>
           ))}
         </nav>
-        <p className="eyebrow">{page.eyebrow}</p>
         <h1>{page.title}</h1>
         <p className="intro">{page.intro}</p>
         {isArticle && <p>By <Link href="/about-us">Valuatum Oy</Link></p>}
+        <PageTool page={page} />
+        {page.path === "/company-valuation-calculator" && <ValuationCalculator />}
         {action && (
           <div className="actions">
             <a
@@ -74,110 +182,65 @@ export function ContentPageView({ page }: { page: ContentPage }) {
               rel={action.href.startsWith("https:") ? "noopener noreferrer" : undefined}
             >
               {action.label}
-              <Arrow diagonal />
+              <Arrow diagonal={action.href.startsWith("https:")} />
             </a>
-            {isFinland ? (
-              <a className="button button-outline" href={serviceLinks.finlandSample} target="_blank" rel="noopener noreferrer">
+            {isFinland && (
+              <a className="text-link" href={serviceLinks.finlandSample} target="_blank" rel="noopener noreferrer">
                 View Finnish sample report <Arrow diagonal />
               </a>
-            ) : page.kind === "solution" && (
-              <Link className="button button-outline" href="/sample-report">
-                Explore a sample report <Arrow />
-              </Link>
             )}
           </div>
         )}
-        {hasPdfDrop && <PdfDrop />}
       </div>
-      <div className="content-shell">
-        <aside className="page-toc">
-          <h2>On this page</h2>
-          <nav aria-label="Page contents">
-            {page.sections.map((section) => (
-              <a href={`#${section.id}`} key={section.id}>
-                {section.title}
-              </a>
-            ))}
-          </nav>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Native anchors also scroll when the destination hash is already current. */}
-          <a className="toc-cta" href="/#solutions">
-            Find your valuation →
-          </a>
-        </aside>
+      <div className={`content-shell${showContents ? "" : " content-shell-single"}`}>
+        {showContents && (
+          <aside className="page-toc">
+            <h2>On this page</h2>
+            <nav aria-label="Page contents">
+              {sections.map((section) => (
+                <a href={`#${section.id}`} key={section.id}>
+                  {section.title}
+                </a>
+              ))}
+            </nav>
+          </aside>
+        )}
         <article className="article-content">
           {isContact && (
-            <Suspense fallback={<p>To request a report, email company-valuation@valuatum.com with the company name and country.</p>}>
-              <ContactForm />
-            </Suspense>
+            <div className="search-layout">
+              <Suspense fallback={<p>To request a report, email company-valuation@valuatum.com with the company name and country.</p>}>
+                <ContactForm />
+              </Suspense>
+              <aside className="offer-aside">
+                <h2>What happens next</h2>
+                <ol className="step-list">
+                  <li>Within one business day, we tell you what data is available and send a quote.</li>
+                  <li>You accept the quote. You pay by invoice.</li>
+                  <li>We send the English PDF report 2–3 business days after you accept.</li>
+                </ol>
+                <Link className="text-link" href="/sample-report">Read a sample report</Link>
+              </aside>
+            </div>
           )}
-          {page.sections.map((section) => (
-            <section
-              className="article-section"
-              key={section.id}
-              id={section.id}
-            >
-              <h2>{section.title}</h2>
-              {section.paragraphs?.map((text, i) => (
-                <p key={i}>{text}</p>
-              ))}
-              {section.bullets && (
-                <ul>
-                  {section.bullets.map((text, i) => (
-                    <li key={i}>{text}</li>
-                  ))}
-                </ul>
-              )}
-              {section.diagram && <ValuationDiagram kind={section.diagram} />}
-              {section.image && (
-                <figure className="legacy-figure">
-                  <Image
-                    src={section.image.src}
-                    alt={section.image.alt}
-                    width={sizes[section.image.src]?.width || 1000}
-                    height={sizes[section.image.src]?.height || 650}
-                    sizes="(max-width: 800px) 90vw, 760px"
-                    style={{ width: "100%", height: "auto" }}
-                  />
-                  <figcaption>
-                    Historical service illustration retained from the previous
-                    website. The current interface and report may differ.
-                  </figcaption>
-                </figure>
-              )}
-              {section.video && (
-                <figure className="video-figure">
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${section.video.id}`}
-                    title={section.video.title}
-                    width="760"
-                    height="428"
-                    loading="lazy"
-                    allow="encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                  />
-                  <figcaption>
-                    {section.video.title}. Playing this video connects to YouTube.
-                  </figcaption>
-                </figure>
-              )}
-              {section.links && (
-                <div className="article-links">
-                  {section.links.map((link, i) => (
-                    <a
-                      href={link.href}
-                      key={i}
-                      target={link.href.startsWith("http") ? "_blank" : undefined}
-                      rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    >
-                      {link.label}
-                      <Arrow diagonal={link.href.startsWith("http")} />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </section>
-          ))}
+          {isFaq
+            ? sections.map((section, i) => (
+              <div key={section.id} className="faq-list">
+                {section.group && section.group !== sections[i - 1]?.group && <h2>{section.group}</h2>}
+                <details id={section.id}>
+                  <summary>
+                    <h3>{section.title}</h3>
+                    <i aria-hidden="true"><span /><span /></i>
+                  </summary>
+                  <SectionBody section={section} collapsed={collapsed} />
+                </details>
+              </div>
+            ))
+            : sections.map((section) => (
+              <section className="article-section" key={section.id} id={section.id}>
+                <h2>{section.title}</h2>
+                <SectionBody section={section} collapsed={collapsed} />
+              </section>
+            ))}
           {related?.length ? (
             <div className="related-pages">
               <h2>Keep exploring</h2>
@@ -220,6 +283,7 @@ export function ContentPageView({ page }: { page: ContentPage }) {
         publisher: { "@id": `${siteUrl}/#organization` },
         breadcrumb: { "@id": `${canonicalUrl(page.path)}#breadcrumb` },
         ...(isArticle ? { mainEntity: { "@id": `${canonicalUrl(page.path)}#article` } } : {}),
+        ...(page.path === "/about-us" ? { mainEntity: { "@id": `${siteUrl}/#organization` } } : {}),
       }} />
       {isArticle && (
         <JsonLd

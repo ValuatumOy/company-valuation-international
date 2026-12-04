@@ -21,9 +21,34 @@ export function stripeClient() {
   return key ? new Stripe(key) : null;
 }
 
+export function testPromotionEnabled() {
+  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.INTERNATIONAL_TEST_PROMOTION_ID?.trim() && process.env.INTERNATIONAL_TEST_PROMOTION_CODE?.trim());
+}
+
+// The site's Stripe key may not be allowed to read promotion codes. Stripe checks the promotion when the session
+// is created, and the checkout route refuses a total other than €0.
+export function verifyTestPromotionCode(code: string) {
+  if (!testPromotionEnabled()) throw new OrderError("The test promotion code is unavailable.");
+  if (code.trim().toLowerCase() !== process.env.INTERNATIONAL_TEST_PROMOTION_CODE!.trim().toLowerCase()) throw new OrderError("The test promotion code is invalid or unavailable.");
+  return process.env.INTERNATIONAL_TEST_PROMOTION_ID!.trim();
+}
+
+export function isApprovedZeroTotalTestSession(session: Stripe.Checkout.Session) {
+  const meta = session.metadata;
+  const configuredPromotionId = process.env.INTERNATIONAL_TEST_PROMOTION_ID?.trim();
+  const marked = Boolean(meta && Object.hasOwn(meta, "internalTestPromotion"));
+  if (!marked) return false;
+  return Boolean(testPromotionEnabled() && configuredPromotionId && meta?.internalTestPromotion === configuredPromotionId && meta.product === productTag && meta.kind === "existing" && isOrderCountry(meta.country) && meta.reportLanguage === "en" && acceptsCurrency(meta.country, meta.reportCurrency) && session.status === "complete" && session.mode === "payment" && session.currency === "eur" && session.amount_total === 0 && session.amount_subtotal === 7900 && session.total_details?.amount_discount === 7900 && (session.payment_status === "no_payment_required" || session.payment_status === "paid"));
+}
+
 export function checkoutOrigin() {
   const configured = process.env.ORDER_SITE_URL;
   if (configured) return new URL(configured).origin;
+  if (process.env.VERCEL_ENV === "production") {
+    const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    if (productionHost) return `https://${productionHost}`;
+    throw new Error("Order site URL is not configured");
+  }
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   if (process.env.NODE_ENV !== "production") return "http://localhost:3000";
   throw new Error("Order site URL is not configured");
@@ -69,8 +94,10 @@ export function readInput(metadata: Stripe.Metadata | null) {
 
 export async function fulfilOrderSession(session: Stripe.Checkout.Session) {
   const meta = session.metadata;
-  const country = meta?.country;
-  if (session.payment_status !== "paid" || meta?.product !== productTag || !isOrderCountry(country) || meta.reportLanguage !== "en" || !acceptsCurrency(country, meta.reportCurrency)) throw new OrderError("This payment is not a valuation-report order.");
+  if (!meta || !isOrderCountry(meta.country)) throw new OrderError("This payment is not a valuation-report order.");
+  const country = meta.country;
+  const markedTestSession = Boolean(meta && Object.hasOwn(meta, "internalTestPromotion"));
+  if ((markedTestSession ? !isApprovedZeroTotalTestSession(session) : session.payment_status !== "paid") || meta.product !== productTag || meta.reportLanguage !== "en" || !acceptsCurrency(country, meta.reportCurrency)) throw new OrderError("This payment is not a valuation-report order.");
   const fid = Number(meta.fid);
   if (!Number.isSafeInteger(fid) || fid <= 0 || !orderCountries[country].businessId.test(meta.businessId || "")) throw new OrderError("The paid company could not be identified.");
   const response = await fetch(`${pipelineUrl()}/api/public/checkout-generate`, {

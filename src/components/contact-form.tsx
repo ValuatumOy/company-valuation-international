@@ -4,8 +4,11 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Arrow } from "./icon";
 
+const address = "company-valuation@valuatum.com";
+
 export function ContactForm() {
-  const [opened, setOpened] = useState(false);
+  const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState<"" | "yes" | "failed">("");
   const searchParams = useSearchParams();
   const country = (searchParams.get("country") || "").slice(0, 100);
   const targetCompany = (searchParams.get("company") || "").slice(0, 200);
@@ -15,25 +18,33 @@ export function ContactForm() {
     const form = new FormData(event.currentTarget);
     const subject = `English valuation report request: ${form.get("targetCompany")} (${form.get("country")})`;
     const body = `Name: ${form.get("name")}\nEmail: ${form.get("email")}\nYour company: ${form.get("company") || "Not specified"}\nCompany to value: ${form.get("targetCompany")}\nCountry: ${form.get("country")}\nCompany identifier: ${form.get("identifier") || "Not specified"}\nReport language: English\n\nMessage:\n${form.get("message") || "No additional message"}`;
-    window.location.href = `mailto:company-valuation@valuatum.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setOpened(true);
+    window.location.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setMessage(`To: ${address}\nSubject: ${subject}\n\n${body}`);
+    setCopied("");
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied("yes");
+    } catch {
+      setCopied("failed");
+    }
   }
   return (
-    <form className="contact-form" onSubmit={prepareEmail} key={`${country}:${targetCompany}`}>
-      <h2>Request a valuation report</h2>
-      <p>Tell us the company and country. We will confirm data availability, report scope and price before starting the work.</p>
-      <p>
-        This prepares an email in your email app. Review and send it there, or
-        write directly to{" "}
-        <a
-          className="direct-email"
-          href="mailto:company-valuation@valuatum.com"
-        >
-          company-valuation@valuatum.com
-        </a>
-        .
-      </p>
+    <form className="contact-form" onSubmit={prepareEmail} onChange={() => setMessage("")} key={`${country}:${targetCompany}:${identifier}`}>
       <div className="form-grid">
+        <label className="form-field">
+          Company to value
+          <input name="targetCompany" defaultValue={targetCompany} required maxLength={200} />
+        </label>
+        <label className="form-field">
+          Country
+          <input name="country" defaultValue={country} required maxLength={100} />
+        </label>
+        <label className="form-field full">
+          Company identifier (optional)
+          <input name="identifier" defaultValue={identifier} placeholder="Registration number or ticker" maxLength={100} />
+        </label>
         <label className="form-field">
           Your name
           <input name="name" autoComplete="name" required maxLength={100} />
@@ -48,35 +59,28 @@ export function ContactForm() {
             maxLength={255}
           />
         </label>
-        <label className="form-field">
+        <label className="form-field full">
           Your company (optional)
           <input name="company" autoComplete="organization" maxLength={200} />
         </label>
-        <label className="form-field">
-          Country
-          <input name="country" defaultValue={country} required maxLength={100} />
-        </label>
-        <label className="form-field">
-          Company to value
-          <input name="targetCompany" defaultValue={targetCompany} required maxLength={200} />
-        </label>
-        <label className="form-field">
-          Company identifier (optional)
-          <input name="identifier" defaultValue={identifier} placeholder="CVR number, ticker or registration number" maxLength={100} />
-        </label>
         <label className="form-field full">
           Message (optional)
-          <textarea name="message" rows={4} maxLength={2000} />
+          <textarea name="message" rows={3} maxLength={2000} />
         </label>
       </div>
       <button type="submit" className="button">
         Prepare email <Arrow diagonal />
       </button>
-      {opened && (
-        <p className="form-status" role="status">
-          Your email app should open with the enquiry. The message has not been
-          sent by this website. If no app opens, use the email address above.
-        </p>
+      <p>
+        This opens a message in your email app. Review and send it there, or write to{" "}
+        <a className="direct-email" href={`mailto:${address}`}>{address}</a>.
+      </p>
+      {message && (
+        <div className="form-status" role="status">
+          <p><strong>Your request has not been sent yet.</strong> Send it from your email app. If no app opened, copy the message into your webmail.</p>
+          <button type="button" className="button button-outline" onClick={copy}>{copied === "yes" ? "Message copied" : "Copy message"}</button>
+          {copied === "failed" && <textarea readOnly rows={8} aria-label="Request message" value={message} onFocus={(event) => event.target.select()} />}
+        </div>
       )}
     </form>
   );

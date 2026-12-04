@@ -1,9 +1,14 @@
+import { companyFacts, countryOrderLinksEnabled, serviceLinks } from "../lib/site.ts";
+
 export type ContentSection = {
   id: string;
+  /** FAQ heading this question belongs to. */
+  group?: string;
   title: string;
   paragraphs?: string[];
   bullets?: string[];
   links?: { label: string; href: string }[];
+  facts?: [label: string, value: string][];
   image?: { src: string; alt: string };
   video?: { id: string; title: string };
   diagram?: "methods" | "selection" | "pdf-process";
@@ -13,11 +18,11 @@ export type ContentPage = {
   path: string;
   title: string;
   description: string;
-  eyebrow: string;
   intro: string;
   sections: ContentSection[];
   related?: string[];
   kind?: "guide" | "solution" | "company" | "support";
+  orderCountry?: "DK" | "SE" | "NO";
 };
 
 export const contentPages: ContentPage[] = [
@@ -25,179 +30,137 @@ export const contentPages: ContentPage[] = [
     path: "/support",
     title: "Support",
     description:
-      "Help using Valuatum Tools: choose the right workflow, upload or enter data, edit assumptions, and export valuation reports.",
-    eyebrow: "Support",
+      "Help with online orders, quotes, PDF uploads and Valuatum Estimator: which address to write to, and what to include in your message.",
     intro:
-      "Get help with entering financial data, reviewing assumptions and creating reports in Valuatum Tools. If your question is not answered here, email support with a description of the issue.",
+      "Most questions about ordering, data and results are answered in the FAQ. If yours is not, email us.",
     sections: [
       {
-        id: "overview",
-        title: "Overview",
-        links: [
-          {
-            label: "FAQ (Start here)",
-            href: "/support/faq",
-          },
-          {
-            label: "Learn valuation basics",
-            href: "/resources",
-          },
-          {
-            label: "International coverage",
-            href: "/contact-international",
-          },
-          {
-            label: "Email support",
-            href: "mailto:estimator@valuatum.com",
-          },
+        id: "contact",
+        title: "Contact us",
+        bullets: [
+          "Order, quote or report: company-valuation@valuatum.com. Include the company name and your payment or order reference.",
+          "PDF service or Valuatum Estimator: estimator@valuatum.com. Include what you uploaded or entered, what happened, and a screenshot if you can.",
         ],
-        paragraphs: [
-          "The FAQ covers inputs, PDF uploads, assumptions, valuation methods, reports and pricing.",
-          "The valuation guides explain business value and the methods used to estimate it.",
-          "For an international report, tell us the company and country you want to value.",
-          "When emailing support, include the service you used and what you were trying to do.",
-        ],
-      },
-      {
-        id: "common-topics",
-        title: "Common topics",
         links: [
-          {
-            label: "Manual input valuation",
-            href: "/solutions/manual-data-input-company-valuation",
-          },
-          {
-            label: "PDF-statement valuation",
-            href: "/solutions/pdf-based-company-valuation",
-          },
-          {
-            label: "Danish company report requests",
-            href: "/solutions/danish-company-valuation",
-          },
-          {
-            label: "Finnish company valuation",
-            href: "https://arvonmaaritys.fi/",
-          },
-          {
-            label: "What is company valuation?",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
-          {
-            label: "Company valuation methods",
-            href: "/resources/company-valuation/methods",
-          },
-          {
-            label: "Privacy",
-            href: "/privacy-policy",
-          },
+          { label: "Email about an order or quote", href: "mailto:company-valuation@valuatum.com" },
+          { label: "Email about the PDF service or Estimator", href: "mailto:estimator@valuatum.com" },
+          { label: "Read the FAQ", href: "/support/faq" },
         ],
       },
       {
         id: "before-you-contact-support",
-        title: "Before you contact support",
-        paragraphs: [
-          "If a valuation result looks wrong, check the inputs and assumptions:",
-        ],
+        title: "If a result looks wrong",
         bullets: [
-          "confirm the input figures (especially if importing from a PDF),",
-          "review growth, margin, and discount-rate assumptions,",
-          "compare results across methods (DCF vs benchmarking).",
-        ],
-      },
-      {
-        id: "contact",
-        title: "Contact",
-        paragraphs: ["Email: estimator@valuatum.com", "Please include:"],
-        links: [
-          {
-            label: "estimator@valuatum.com",
-            href: "mailto:estimator@valuatum.com",
-          },
-        ],
-        bullets: [
-          "which workflow you used (Manual / PDF / Denmark / Finland),",
-          'what you uploaded/entered (e.g., "2023 annual report PDF"),',
-          "what you expected vs what happened,",
-          "screenshots if relevant.",
+          "Compare the figures with the source statement, especially if they came from a PDF.",
+          "Review the growth, margin and discount-rate assumptions.",
+          "Compare the results of different methods.",
         ],
       },
     ],
     kind: "support",
     related: [
-      "/support/faq",
-      "/resources",
-      "/contact-international",
-      "/solutions/manual-data-input-company-valuation",
-      "/solutions/pdf-based-company-valuation",
-      "/solutions/danish-company-valuation",
+      "/resources/company-valuation/methods",
+      "/solutions/manual-data-input-company-valuation/user-manual",
+      "/privacy-policy",
     ],
   },
   {
     path: "/support/faq",
-    title: "Company valuation tool FAQ",
+    title: "Company valuation FAQ",
     description:
-      "Answers about inputs, PDF uploads, DCF vs multiples, editable assumptions, valuation reports, and pricing for Valuatum Tools.",
-    eyebrow: "Support",
+      "Answers about choosing a valuation, prices, PDF uploads, valuation methods, editable assumptions and how to read the result.",
     intro:
-      "Answers about manual data entry, PDF financial statements, valuation assumptions and reports.",
+      "Answers about choosing a valuation, prices, data and results.",
     sections: [
       {
-        id: "overview",
-        title: "Overview",
-        paragraphs: [
-          "Valuatum Tools estimates business value from manually entered figures, PDF financial statements or available company data. In the valuation tools, you can review assumptions, compare DCF and benchmarking results, and create a report.",
+        group: "Choosing and ordering",
+        id: "which-valuation-workflow-should-i-choose",
+        title: "Which valuation should I choose?",
+        bullets: [
+          "Start with the company’s country. Denmark, Sweden, Norway and Finland have their own pages.",
+          "For any other country, request a quote with the company name.",
+          "If you have the financial statements as a PDF, upload them.",
+          "If you have the figures, enter them in Valuatum Estimator.",
+        ],
+        links: [
+          { label: "Denmark", href: "/solutions/danish-company-valuation" },
+          { label: "Sweden", href: "/solutions/swedish-company-valuation" },
+          { label: "Norway", href: "/solutions/norwegian-company-valuation" },
+          { label: "Finland", href: "https://arvonmaaritys.fi/" },
+          { label: "Another country", href: "/contact-international" },
+          { label: "PDF statement", href: "/solutions/pdf-based-company-valuation" },
+          { label: "Your own figures", href: "/solutions/manual-data-input-company-valuation" },
         ],
       },
       {
+        group: "Choosing and ordering",
         id: "what-information-do-i-need-to-value-a-company",
         title: "What information do I need to value a company?",
         paragraphs: [
-          "Enter the key financial figures manually or upload a PDF financial statement. Review the source data and forecast assumptions before interpreting the valuation.",
+          "For a Danish, Swedish, Norwegian or Finnish company, the name is enough to start. For another country, send us the name and country. For the other services you need a financial statement PDF or the income statement and balance sheet figures.",
+        ],
+      },
+      {
+        group: "Choosing and ordering",
+        id: "what-is-free-vs-paid-on-valuatum-tools",
+        title: "What is free and what is paid?",
+        bullets: [
+          "PDF statement and Norwegian accounts: the first report is free with an account. The service shows later prices.",
+          "Valuatum Estimator: the basic version has a free option.",
+          countryOrderLinksEnabled
+            ? "Denmark and Sweden: an online report for an eligible company costs €79 including applicable VAT."
+            : "Denmark and Sweden: English reports are quoted. You pay by invoice after you accept.",
+          "Other countries: we quote each report before any work starts.",
+          "Finland: prices are shown at arvonmaaritys.fi.",
+        ],
+      },
+      {
+        group: "Choosing and ordering",
+        id: "how-does-danish-company-valuation-work-if-i-don-t-have-financial-statements",
+        title: "Can I value a Danish or Swedish company without its financial statements?",
+        paragraphs: [
+          "Yes, if the company’s accounts are in the data we use. Search by name or registration number. Coverage varies, and some companies have no usable accounts.",
         ],
         links: [
-          {
-            label: "Manual input workflow",
-            href: "/solutions/manual-data-input-company-valuation",
-          },
-          {
-            label: "PDF workflow",
-            href: "/solutions/pdf-based-company-valuation",
-          },
+          { label: "Danish company valuation", href: "/solutions/danish-company-valuation" },
+          { label: "Swedish company valuation", href: "/solutions/swedish-company-valuation" },
         ],
       },
       {
-        id: "which-valuation-workflow-should-i-choose",
-        title: "Which valuation workflow should I choose?",
-        bullets: [
-          "Choose Manual Input if you already have key figures and want a fast estimate.",
-          "Choose PDF Statement if you have statements in a PDF and want to reduce manual data entry.",
-          "For Finland, order a report through arvonmaaritys.fi. For Denmark, use creditreports.dk. For other countries, request a report and confirm scope and price with us before generation.",
+        group: "Choosing and ordering",
+        id: "what-s-included-in-finnish-company-valuation",
+        title: "How do I value a Finnish company?",
+        paragraphs: [
+          "Search for the company at arvonmaaritys.fi and order its report there. You can review the assumptions and the report in that service.",
         ],
-                links: [
-          {
-            label: "Denmark",
-            href: "/solutions/danish-company-valuation",
-          },
-          {
-            label: "Finland",
-            href: "https://arvonmaaritys.fi/",
-          },
+        links: [
+          { label: "Finnish company valuation", href: "https://arvonmaaritys.fi/" },
         ],
       },
       {
+        group: "Choosing and ordering",
+        id: "how-do-i-request-an-international-company-valuation",
+        title: "How do I request a valuation for another country?",
+        paragraphs: [
+          "Send the company name and country. Within one business day, we tell you what data is available and send a quote. The English PDF report follows 2–3 business days after you accept.",
+        ],
+        links: [
+          { label: "Request a quote", href: "/contact-international" },
+        ],
+      },
+      {
+        group: "PDF uploads and figures",
         id: "can-i-calculate-company-value-from-a-pdf-financial-statement",
         title: "Can I calculate company value from a PDF financial statement?",
         paragraphs: [
-          "Yes. The PDF service extracts financial figures from a statement. Review those figures before using them in a valuation report.",
+          "Yes. The PDF service extracts the figures and builds a forecast and valuation. Check the extracted figures before you use the report.",
         ],
         links: [
-          {
-            label: "PDF workflow",
-            href: "/solutions/pdf-based-company-valuation",
-          },
+          { label: "Upload a PDF", href: "/solutions/pdf-based-company-valuation" },
         ],
       },
       {
+        group: "PDF uploads and figures",
         id: "my-pdf-results-look-wrong-what-should-i-check-first",
         title: "What should I check if my PDF results look wrong?",
         paragraphs: [
@@ -205,281 +168,215 @@ export const contentPages: ContentPage[] = [
         ],
       },
       {
+        group: "PDF uploads and figures",
         id: "do-i-need-all-three-statements-income-statement-balance-sheet-cash-flow",
-        title:
-          "Do I need all three statements (income statement, balance sheet, cash flow)?",
+        title: "Do I need the income statement, balance sheet and cash flow statement?",
         paragraphs: [
-          "You can start with partial inputs and add information later. Missing figures can limit the methods you can use and the conclusions you can draw.",
+          "You can start with partial figures and add more later. Missing figures can limit the methods you can use and the conclusions you can draw.",
         ],
       },
       {
-        id: "what-valuation-methods-does-the-tool-support",
-        title: "What valuation methods does the tool support?",
-        paragraphs: [
-          "The valuation tools use discounted cash flow (DCF) and benchmarking methods, including valuation multiples. The methods used depend on profitability and the available data.",
-        ],
-        links: [
-          {
-            label: "Valuation methods",
-            href: "/resources/company-valuation/methods",
-          },
-        ],
-      },
-      {
-        id: "what-s-the-difference-between-dcf-and-multiples-valuation",
-        title: "What's the difference between DCF and multiples valuation?",
-        bullets: [
-          "DCF estimates value from expected future cash flows, discounted to today.",
-          "Multiples estimate value by comparing a company's metrics (like earnings or revenue) to market references.",
-        ],
-        paragraphs: [
-          "Comparing DCF and multiples can help you check whether the forecast assumptions agree with market benchmarks.",
-        ],
-      },
-      {
-        id: "can-i-edit-assumptions-like-growth-rates-margins-and-discount-rates",
-        title:
-          "Can I edit assumptions like growth rates, margins, and discount rates?",
-        paragraphs: [
-          "Yes. You can review and adjust key assumptions and re-run the valuation to test scenarios (e.g., conservative vs optimistic).",
-        ],
-      },
-      {
-        id: "why-did-the-valuation-change-a-lot-after-adjusting-one-input",
-        title: "Why did the valuation change a lot after adjusting one input?",
-        paragraphs: [
-          "Growth and discount-rate assumptions can have a large effect on value. A small change may affect several forecast years and the terminal value.",
-        ],
-      },
-      {
-        id: "what-do-i-get-at-the-end-just-a-number-or-a-valuation-report",
-        title: "What does the valuation report include?",
-        paragraphs: [
-          "You get a valuation report that documents the inputs and assumptions behind the estimate. This helps you explain the result to stakeholders.",
-        ],
-      },
-      {
-        id: "can-i-run-multiple-scenarios-and-generate-updated-reports",
-        title: "Can I run multiple scenarios and generate updated reports?",
-        paragraphs: [
-          "In the valuation tools, change growth, margin or discount-rate assumptions to compare upside and downside cases.",
-        ],
-      },
-      {
-        id: "what-is-free-vs-paid-on-valuatum-tools",
-        title: "What is free vs paid on Valuatum Tools?",
-        bullets: [
-          "Manual data input: the basic Estimator has a free option; check current service terms",
-          "PDF-based valuation: free and paid credit options; see the service for current allowances",
-          "Finnish company valuation: search for a company and order a report through arvonmaaritys.fi; review the assumptions and report there. Current terms are shown by the service.",
-          "Denmark: free company views at creditreports.dk. Other international markets: request a report by country and company; we will confirm data scope and price before generation.",
-        ],
-      },
-      {
-        id: "how-does-danish-company-valuation-work-if-i-don-t-have-financial-statements",
-        title:
-          "How does Danish company valuation work if I don't have financial statements?",
-        paragraphs: [
-          "Search the company by name or CVR number at creditreports.dk. Its financial statements are already in the service, so you don't need to enter any figures.",
-        ],
-        links: [
-          {
-            label: "Danish company valuation",
-            href: "/solutions/danish-company-valuation",
-          },
-        ],
-      },
-      {
-        id: "what-s-included-in-finnish-company-valuation",
-        title: "What's included in Finnish company valuation?",
-        paragraphs: [
-          "Search for a Finnish company on arvonmaaritys.fi, order its report, then review the assumptions and report in the service.",
-        ],
-        links: [
-          {
-            label: "Finnish company valuation",
-            href: "https://arvonmaaritys.fi/",
-          },
-        ],
-      },
-      {
-        id: "how-do-i-request-an-international-company-valuation",
-        title: "How do I request an international company valuation?",
-        paragraphs: [
-          "For Denmark, use creditreports.dk. For other international markets, request a report by country and company. We confirm scope and price before generation.",
-        ],
-        links: [
-          {
-            label: "International contact",
-            href: "/contact-international",
-          },
-        ],
-      },
-      {
+        group: "PDF uploads and figures",
         id: "the-tool-won-t-open-i-m-stuck-on-login-what-should-i-try",
         title: "What should I do if I cannot open the tool or sign in?",
         paragraphs: [
-          "Try a hard refresh, disable browser extensions that block pop-ups/scripts, and test in another browser. If the issue persists, email support with your workflow, browser, and screenshots.",
+          "Reload the page, turn off extensions that block pop-ups or scripts, or try another browser. If it still fails, email us the service name, your browser and a screenshot.",
         ],
         links: [
-          {
-            label: "estimator@valuatum.com",
-            href: "mailto:estimator@valuatum.com",
-          },
+          { label: "estimator@valuatum.com", href: "mailto:estimator@valuatum.com" },
         ],
       },
       {
+        group: "Methods and results",
+        id: "what-valuation-methods-does-the-tool-support",
+        title: "Which valuation methods are used?",
+        paragraphs: [
+          "The main methods are discounted cash flow (DCF) and comparison with other companies through multiples. The methods used depend on the company’s profitability and the available data.",
+        ],
+        links: [
+          { label: "Valuation methods", href: "/resources/company-valuation/methods" },
+        ],
+      },
+      {
+        group: "Methods and results",
+        id: "what-s-the-difference-between-dcf-and-multiples-valuation",
+        title: "What is the difference between DCF and multiples?",
+        paragraphs: [
+          "DCF discounts expected future cash flows to today. Multiples compare the company’s earnings or revenue with market references. Comparing the two shows whether the forecast agrees with the market.",
+        ],
+      },
+      {
+        group: "Methods and results",
+        id: "can-i-edit-assumptions-like-growth-rates-margins-and-discount-rates",
+        title: "Can I edit growth, margins and discount rates?",
+        paragraphs: [
+          countryOrderLinksEnabled
+            ? "Yes, in the PDF service and Valuatum Estimator. Change an assumption and run the valuation again to compare cases. In an online order for a Danish or Swedish company, you edit the revenue and operating-profit forecast before the report is created."
+            : "Yes, in the PDF service and Valuatum Estimator. Change an assumption and run the valuation again to compare cases.",
+        ],
+      },
+      {
+        group: "Methods and results",
+        id: "why-did-the-valuation-change-a-lot-after-adjusting-one-input",
+        title: "Why did the valuation change a lot after one edit?",
+        paragraphs: [
+          "Growth and discount rates affect every forecast year and the terminal value, so a small change can move the result a lot.",
+        ],
+      },
+      {
+        group: "Methods and results",
+        id: "what-do-i-get-at-the-end-just-a-number-or-a-valuation-report",
+        title: "What does the valuation report include?",
+        paragraphs: [
+          "The report shows the estimate with the inputs, forecast and assumptions behind it. The contents vary by service and by the data available.",
+        ],
+        links: [
+          { label: "Sample reports", href: "/sample-report" },
+        ],
+      },
+      {
+        group: "Methods and results",
         id: "is-an-online-company-valuation-accurate",
         title: "Is an online company valuation accurate?",
         paragraphs: [
-          "An online valuation estimates value from the inputs and assumptions used. Its usefulness depends on how well those reflect the business. The final transaction price may differ.",
+          "It is an estimate. Its usefulness depends on how well the figures and assumptions reflect the business. The price a buyer and seller agree can differ.",
         ],
       },
       {
+        group: "Data",
         id: "how-is-my-data-handled",
         title: "How is my data handled?",
         paragraphs: [
-          "Read the privacy policy for data handling details. If you need to know what a particular service stores, email support and name that service.",
+          "The privacy policy explains it. If you need to know what a particular service stores, email us and name the service.",
         ],
         links: [
-          {
-            label: "Privacy Policy",
-            href: "/privacy-policy",
-          },
+          { label: "Privacy policy", href: "/privacy-policy" },
         ],
       },
     ],
     kind: "support",
-    related: [
-      "/solutions/manual-data-input-company-valuation",
-      "/solutions/pdf-based-company-valuation",
-      "/solutions/danish-company-valuation",
-      "/solutions/finnish-company-valuation",
-      "/resources/company-valuation/methods",
-      "/contact-international",
-    ],
+    related: ["/support", "/contact-international"],
   },
   {
     path: "/about-us",
-    title: "About us",
+    title: "About Valuatum",
     description:
-      "Valuatum is a financial software company founded in 2000, building valuation, credit risk, and equity research solutions for customers worldwide.",
-    eyebrow: "Valuatum",
+      "Valuatum Oy is a Finnish financial software company founded in 2000. Business ID, VAT number, address, history, services and contact details.",
     intro:
-      "Valuatum is a financial software company founded in 2000, specialising in valuation, credit risk, and equity research solutions. Valuatum Tools is our suite of company valuation applications built for analysts, advisors, and business owners worldwide.",
+      "Valuatum Oy is a financial software company in Helsinki, Finland. Since 2000 we have built software for company valuation, credit risk and equity research.",
     sections: [
       {
         id: "what-we-do",
         title: "What we do",
-        bullets: [
-          "Company valuation software for manual input and PDF-based workflows",
-          "Credit risk analysis and equity research platforms",
-          "SaaS delivery with continuous development and maintenance",
-          "Serving credit institutions, investment banks, and asset managers globally",
-        ],
         paragraphs: [
-          "Our customers include credit institutions, investment banks and asset managers.",
-          "Former equity research and credit risk analysts founded Valuatum in 2000. We provide financial software as a service, including maintenance and continued development. Visit Valuatum.com for information about our other products.",
-        ],
-        links: [
-          {
-            label: "Valuatum.com",
-            href: "https://www.valuatum.com/",
-          },
+          "We provide financial software as a service and keep developing it. Our customers include credit institutions, investment banks and asset managers on five continents.",
         ],
       },
       {
-        id: "other-solutions",
-        title: "Other solutions",
-        paragraphs: [
-          "Valuatum also provides equity research and credit risk software. See Valuatum.com for details.",
-          "Finnish customers can search for a company, order a valuation report, and review the assumptions and report through arvonmaaritys.fi.",
+        id: "services",
+        title: "Our services",
+        bullets: [
+          "Company valuation reports in English, on this website.",
+          "Valuatum Estimator, for building a valuation from your own figures.",
+          "Arvonmaaritys.fi, for Finnish valuation reports.",
+          "CreditReports.dk, for company information and credit reports in Denmark.",
+          "Kreditrisker.se, for company credit information in Sweden.",
+          "Platforms for credit risk analysis and equity research teams.",
         ],
         links: [
-          {
-            label: "Valuatum home page",
-            href: "https://www.valuatum.com/",
-          },
-          {
-            label: "Finnish company valuation at arvonmaaritys.fi",
-            href: "https://arvonmaaritys.fi/",
-          },
+          { label: "All products at Valuatum.com", href: "https://www.valuatum.com/products/" },
+        ],
+      },
+      {
+        id: "history",
+        title: "History and management",
+        paragraphs: [
+          "Esa Mäkeläinen, our CEO, founded the company in 2000 after working in credit risk analysis at Merita Bank, equity analysis at Nordea Securities and value-based management consulting.",
+          "The company was registered on 15 May 2000 as E-Research Oy and has been called Valuatum Oy since 13 November 2000.",
+        ],
+        links: [{ label: "Management", href: "https://www.valuatum.com/management/" }],
+      },
+      {
+        id: "company-details",
+        title: "Company details",
+        facts: companyFacts,
+        links: [
+          { label: "Finnish Business Information System (YTJ)", href: "https://tietopalvelu.ytj.fi/yritys/1612398-8" },
         ],
       },
       {
         id: "references",
-        title: "References",
+        title: "Reference customers",
         paragraphs: [
-          "Valuatum has served financial-sector customers on five continents.",
-          "Evli is among our historical reference customers.",
-        ],
-      },
-      {
-        id: "enlight-research-legacy-screenshot",
-        title: "Enlight Research",
-        image: {
-          src: "/legacy-assets/legacy-enlight-research-logo.png",
-          alt: "Enlight Research",
-        },
-      },
-      {
-        id: "p-rssis-ti-legacy-screenshot",
-        title: "Pörssisäätiö",
-        image: {
-          src: "/legacy-assets/legacy-Vaaka2.png",
-          alt: "Pörssisäätiö",
-        },
-      },
-      {
-        id: "company-information",
-        title: "Company information",
-        paragraphs: [
-          "Valuatum Oy",
-          "Established: 2000",
-          "Headquarters: Finland",
-          "Industry: Financial Software / SaaS",
-          "Website: www.valuatum.com",
-        ],
-        links: [
-          {
-            label: "www.valuatum.com",
-            href: "https://www.valuatum.com/",
-          },
+          "Earlier reference customers include Evli, Enlight Research and Pörssisäätiö.",
         ],
       },
       {
         id: "get-in-touch",
         title: "Get in touch",
-        paragraphs: [
-          "Contact us to discuss your valuation or financial software needs.",
-        ],
         links: [
-          {
-            label: "Contact Support",
-            href: "/support",
-          },
+          { label: "Request a valuation report", href: "/contact-international" },
+          { label: "Get support", href: "/support" },
         ],
-      },
-      {
-        id: "reference-customers",
-        title: "Reference customers",
-        paragraphs: [
-          "Historical reference customers include Evli, Enlight Research and Pörssisäätiö.",
-        ],
-        bullets: ["Evli", "Enlight Research", "Pörssisäätiö"],
       },
     ],
     kind: "company",
-    related: ["/support"],
+    related: [],
+  },
+  {
+    path: "/company-valuation-calculator",
+    title: "Company valuation calculator",
+    description:
+      "Free company valuation calculator. Enter revenue, EBITDA margin and net debt to see a rough enterprise and equity value range from EV/EBITDA multiples.",
+    intro:
+      "Enter revenue, EBITDA margin and net debt to see a rough value range.",
+    sections: [
+      {
+        id: "how-it-works",
+        title: "How it works",
+        paragraphs: [
+          "EBITDA is revenue × EBITDA margin. Enterprise value (EV) is EBITDA × the low and the high EV/EBITDA multiple. Equity value is enterprise value − net debt.",
+          "Net debt is interest-bearing debt minus cash. Enter a negative figure if the company has more cash than debt. Use figures from the same date and the same entity. The currency only labels the figures. Nothing is converted.",
+        ],
+      },
+      {
+        id: "example",
+        title: "Example with invented figures",
+        paragraphs: [
+          "Revenue of EUR 800,000 and an EBITDA margin of 12.5% give EBITDA of EUR 100,000. At an assumed multiple of 7, enterprise value is EUR 700,000. With net debt of EUR 80,000, equity value is EUR 620,000.",
+        ],
+      },
+      {
+        id: "multiples",
+        title: "Where the multiples come from",
+        paragraphs: [
+          "The industry ranges are fixed assumptions by Valuatum, the same as in our Finnish calculator. They do not follow the market, are not based on completed deals and do not change by country. If you know the multiples of comparable companies, enter those.",
+        ],
+      },
+      {
+        id: "what-it-leaves-out",
+        title: "What it leaves out",
+        paragraphs: [
+          "A valuation report covers forecasts, scenarios and several methods. The calculator is not a market price, an offer or investment advice, and it leaves out:",
+        ],
+        bullets: [
+          "Forecasts: growth, investment needs and changes in working capital.",
+          "Risks of the company, such as dependence on one customer or on the owner.",
+          "Adjustments to earnings, such as an owner’s salary below market level.",
+          "Loss-making companies, which an EBITDA multiple cannot value.",
+        ],
+      },
+    ],
+    kind: "solution",
+    related: ["/resources/company-valuation/methods", "/resources/company-valuation/what-is-company-valuation"],
   },
   {
     path: "/privacy-policy",
     title: "Privacy and data handling",
     description:
-      "How report enquiries and embedded videos work on this website, with separate information about account and financial data in Valuatum Estimator.",
-    eyebrow: "Valuatum",
+      "How website enquiries and international report orders handle personal and company information, and where to ask about service-specific terms.",
     intro:
-      "This website prepares report enquiries in your email app. You review and send the message there; the form does not submit it to a website inbox. The account and financial-data information below describes the separate Valuatum Estimator service. Check the terms of the valuation service you use for its data handling details.",
+      "This website can prepare report enquiries in your email app. For online international orders, the checkout collects the email and billing details needed to take payment, alongside the selected company and any optional context you provide for the report. Stripe provides the checkout and payment processing. The order information is sent to Valuatum's report service so the report can be prepared and returned through a private order link. The exact retention periods, service-specific legal terms and full processor details are not set out on this page; contact us before ordering if you need them.",
     sections: [
       {
         id: "information-we-collect",
@@ -502,6 +399,18 @@ export const contentPages: ContentPage[] = [
           "Communicate with you about your account and our services",
           "Improve our service and develop new features",
           "Comply with legal obligations",
+        ],
+      },
+      {
+        id: "international-report-orders",
+        title: "International report orders",
+        paragraphs: [
+          "Before payment, the order flow checks whether company data is available for the selected company. Coverage and the figures available can vary by company. After payment, you can review and edit the revenue and operating-profit forecast before report generation. The report route uses the company's reporting currency; payment is in euros.",
+          "Stripe handles checkout and payment processing. For questions about the data used for an order, its retention, or the applicable order terms, contact Valuatum before paying. This page does not specify a retention period or replace the terms shown during checkout.",
+        ],
+        links: [
+          { label: "Contact Valuatum about an order", href: "mailto:company-valuation@valuatum.com" },
+          { label: "Read Stripe's privacy notice", href: "https://stripe.com/privacy" },
         ],
       },
       {
@@ -577,59 +486,43 @@ export const contentPages: ContentPage[] = [
     path: "/security",
     title: "Security & data handling",
     description:
-      "How Valuatum Tools handles data in valuation workflows, including PDF statement uploads. See privacy policy and support contact.",
-    eyebrow: "Valuatum",
+      "How Valuatum handles data in online orders, PDF statement uploads and manual valuations, and where to ask about a specific service.",
     intro:
-      "This website provides guides, sample reports and an email enquiry form. Valuation calculations, accounts and PDF uploads take place in separate services. Read the data handling information for the service you use, or contact us with a specific question.",
+      "Valuation accounts and PDF uploads are handled by separate services. Read the data handling information for the service you use, or email us with a specific question.",
     sections: [
-      {
-        id: "overview",
-        title: "Overview",
-        links: [
-          {
-            label: "Privacy Policy",
-            href: "/privacy-policy",
-          },
-          {
-            label: "contact support",
-            href: "/support",
-          },
-        ],
-      },
       {
         id: "data-processed-in-valuation-workflows",
         title: "Data used in the separate valuation services",
         bullets: [
-          "Account email address used for registration",
-          "Manually entered financial figures (income statement, balance sheet, cash flow)",
-          "PDF financial statements, if uploaded for automated analysis",
-          "Valuation assumptions such as growth rates, discount rates, and peer multiples",
-        ],
-        paragraphs: [
-          "The information used depends on the service and valuation route. Ask us about security measures and data processing for your chosen service. Resource videos on this website use YouTube's privacy-enhanced player, an external service described on the privacy page.",
-        ],
-        links: [
-          {
-            label: "Privacy Policy",
-            href: "/privacy-policy",
-          },
+          "Account email address",
+          "Financial figures you enter",
+          "PDF financial statements you upload",
+          "Valuation assumptions such as growth rates, discount rates and peer multiples",
         ],
       },
       {
-        id: "questions",
-        title: "Questions?",
+        id: "online-orders",
+        title: "Data used in online orders",
         paragraphs: [
-          "Contact us at estimator@valuatum.com or visit the Support page.",
+          "Payment takes place in Stripe Checkout. We send the selected company, its reporting currency, your email address and any context you add to the report service.",
+        ],
+      },
+      {
+        id: "videos",
+        title: "Videos",
+        paragraphs: [
+          "Videos on this website use YouTube’s privacy-enhanced player. The privacy policy describes it.",
+        ],
+        links: [{ label: "Privacy policy", href: "/privacy-policy" }],
+      },
+      {
+        id: "questions",
+        title: "Before you share confidential data",
+        paragraphs: [
+          "This page does not cover retention periods, processor terms or security certifications. Ask us about the service you plan to use.",
         ],
         links: [
-          {
-            label: "estimator@valuatum.com",
-            href: "mailto:estimator@valuatum.com",
-          },
-          {
-            label: "Support",
-            href: "/support",
-          },
+          { label: "company-valuation@valuatum.com", href: "mailto:company-valuation@valuatum.com" },
         ],
       },
     ],
@@ -640,123 +533,71 @@ export const contentPages: ContentPage[] = [
     path: "/contact-finland",
     title: "Finnish company valuation",
     description:
-      "Search for a Finnish company, order a valuation report, and review its assumptions and results at arvonmaaritys.fi.",
-    eyebrow: "Valuatum",
+      "Order a Finnish company valuation report, and review its assumptions and results, at arvonmaaritys.fi.",
     intro:
-      "Search for a Finnish company, order a valuation report, and review its assumptions and results at arvonmaaritys.fi.",
-    sections: [
-      {
-        id: "request-a-report",
-        title: "Order a Finnish valuation report",
-        paragraphs: [
-          "Use the Finnish service to search for a company and order its report. You can review the assumptions and report in the service.",
-        ],
-        links: [
-          {
-            label: "Open Finnish company valuation",
-            href: "https://arvonmaaritys.fi/",
-          },
-        ],
-        bullets: [
-          "Search for the Finnish company by name",
-          "Order the report through the service",
-          "Review the assumptions and report",
-        ],
-      },
-    ],
+      "Finnish reports are ordered at arvonmaaritys.fi. Search for the company there, order its report, and review the assumptions and results.",
+    sections: [],
     kind: "company",
     related: [],
   },
   {
     path: "/contact-international",
-    title: "International company valuation enquiries",
+    title: "Request a valuation report",
     description:
-      "Request a company valuation report for Denmark or another international market. Confirm data scope and price before generation.",
-    eyebrow: "Valuatum",
+      "Request an English valuation report for a company in any country. Quote within one business day, PDF report 2–3 business days after you accept.",
     intro:
-      "Request a valuation report for a Danish or international company. Share the country and target company; we will confirm available data, scope, and price before generating the report.",
-    sections: [
-      {
-        id: "request-a-report",
-        title: "Request a company report",
-        paragraphs: [
-          "Send your name, email address, country, target company, and optional business ID. Within one business day, we confirm the available data and send a quote. The PDF report arrives 2–3 business days after you accept.",
-        ],
-        links: [
-          {
-            label: "Request a company report",
-            href: "mailto:company-valuation@valuatum.com?subject=Company%20Valuation%20Report%20Request",
-          },
-          {
-            label: "Upload a financial statement PDF",
-            href: "/solutions/pdf-based-company-valuation",
-          },
-        ],
-        bullets: [
-          "Your name and email address",
-          "Country and target company",
-          "Business ID (optional)",
-          "Additional information or requirements (optional)",
-        ],
-      },
-    ],
+      "Tell us which company you want valued. You see the price before any work starts.",
+    sections: [],
     kind: "company",
     related: [],
   },
   {
     path: "/resources",
-    title: "Resources",
+    title: "Company valuation guides",
     description:
       "Read company valuation guides on business value, DCF, multiples and book value, with worked examples and explanations of the assumptions.",
-    eyebrow: "Valuation resources",
     intro:
-      "Read about business value, the difference between value and price, and the methods used to estimate a company’s worth.",
+      "Learn what a valuation tells you, how the methods work and when to use one.",
     sections: [
-      {
-        id: "overview",
-        title: "Overview",
-        links: [
-          {
-            label:
-              "What is company valuation?",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
-        ],
-      },
       {
         id: "what-is-company-valuation",
         title: "What is company valuation?",
         paragraphs: [
-          "Understand what company valuation means, why it matters, and how intrinsic value differs from market price. Includes examples and a video overview.",
+          "What a valuation means, how intrinsic value differs from market price, and a video overview.",
         ],
         links: [
-          {
-            label:
-              "Company valuation methods",
-            href: "/resources/company-valuation/methods",
-          },
+          { label: "Read the introduction", href: "/resources/company-valuation/what-is-company-valuation" },
         ],
       },
       {
         id: "company-valuation-methods",
         title: "Company valuation methods",
         paragraphs: [
-          "Compare DCF, multiples and book value, with examples and explanations of when each method can be used.",
+          "DCF, multiples and book value compared, with examples and when to use each.",
+        ],
+        links: [
+          { label: "Read the methods guide", href: "/resources/company-valuation/methods" },
+        ],
+      },
+      {
+        id: "when-to-value-a-company",
+        title: "When to value a company",
+        paragraphs: [
+          "Sales, acquisitions, fundraising, ownership changes and financing.",
+        ],
+        links: [
+          { label: "Read about the uses", href: "/solutions/why-do-you-need-company-valuation" },
         ],
       },
     ],
     kind: "guide",
-    related: [
-      "/resources/company-valuation/what-is-company-valuation",
-      "/resources/company-valuation/methods",
-    ],
+    related: [],
   },
   {
     path: "/resources/company-valuation/what-is-company-valuation",
     title: "What is company valuation?",
     description:
       "Learn what company valuation is, how to estimate business value using methods like DCF and multiples, and how to generate a valuation report from financial data.",
-    eyebrow: "Valuation resources",
     intro:
       "Company valuation estimates what a business is worth using financial data, forecasts and methods such as discounted cash flow (DCF) and valuation multiples. Buyers, sellers and investors use it to assess an opportunity and prepare for negotiations.",
     sections: [
@@ -904,7 +745,6 @@ export const contentPages: ContentPage[] = [
     title: "Company valuation methods",
     description:
       "Detailed guide to company valuation methods including DCF, EBITDA multiples, comparable analysis, and book value. Learn when to use each method and how they are combined.",
-    eyebrow: "Valuation resources",
     intro:
       "DCF estimates value from future cash flows. Multiples compare a company with market benchmarks, while asset-based methods examine its assets and liabilities. The combination you use depends on profitability, industry and the available data.",
     sections: [
@@ -1192,75 +1032,49 @@ export const contentPages: ContentPage[] = [
   },
   {
     path: "/solutions/manual-data-input-company-valuation",
-    title: "Manual data input company valuation",
+    title: "Value a company from your own figures",
     description:
-      "Enter financial figures manually to estimate business value. Review assumptions, run scenarios, and export a valuation report.",
-    eyebrow: "Solutions",
+      "Enter financial figures in Valuatum Estimator to estimate business value. Review the forecast, compare scenarios and create a report.",
     intro:
-      "Enter financial figures in Valuatum Estimator to build a valuation, review the forecasts and create a report. Use this route if you already have the company’s financial data.",
+      "Enter the figures in Valuatum Estimator, review the forecast and create a report.",
     sections: [
       {
         id: "overview",
-        title: "Overview",
-        links: [
-          {
-            label: "what company valuation means",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
-          {
-            label: "valuation methods",
-            href: "/resources/company-valuation/methods",
-          },
-          {
-            label: "upload a PDF financial statement",
-            href: "/solutions/pdf-based-company-valuation",
-          },
-          {
-            label: "Register Free",
-            href: "https://estimator.valuatum.com/AspAndUserCreation.action?templateAspQueryKey=PPVTemplate&userType=&popup=true",
-          },
-        ],
-        paragraphs: [
-          "In Valuatum Estimator, you can edit forecasts for sales, EBIT and investments, compare valuation methods including DCF, and create a report. You can also use the PDF service to extract figures from a financial statement.",
-          "Valuatum Estimator includes:",
-        ],
+        title: "What you can do in Estimator",
         bullets: [
-          "Automatic company valuation using multiple methods including DCF, P/E, and EV/EBITDA",
-          "Easy-to-use tools for analyzing and creating your own valuation scenarios",
-          "Valuation reports with financial data and method explanations",
-          "Industry comparisons using available peer data; earlier service documentation described up to 200,000 peer companies",
+          "Edit forecasts for sales, operating profit and investments",
+          "Compare methods, including DCF, P/E and EV/EBITDA",
+          "Build your own scenarios",
+          "Compare the company with peers where data is available",
+          "Create a valuation report",
         ],
-      },
-      {
-        id: "test-our-company-valuation-tool",
-        title: "Test our company valuation tool",
-        paragraphs: [
-          "Open the demo to explore the tool, or view a report example.",
-        ],
-      },
-      {
-        id: "demo-environment",
-        title: "Demo environment",
         links: [
-          {
-            label: "Open Demo",
-            href: "https://estimator-demo.valuatum.com",
-          },
+          { label: "Open the demo", href: "https://estimator-demo.valuatum.com" },
+          { label: "Key features", href: "/solutions/manual-data-input-company-valuation/key-features" },
+          { label: "User manual", href: "/solutions/manual-data-input-company-valuation/user-manual" },
+          { label: "Sign in", href: "https://estimator.valuatum.com/" },
         ],
-        image: {
-          src: "/legacy-assets/legacy-manual-input-demo-environment.png",
-          alt: "Company valuation calculator demo environment (earlier interface)",
-        },
+      },
+      {
+        id: "estimator-premium",
+        title: "Estimator Premium",
         paragraphs: [
-          "Use the demo to see the data entry, forecasts and valuation results.",
+          "Premium adds your logo and lets you choose the tables, figures and graphs in the report. You can also create accounts for colleagues or clients. Custom report templates cost a one-time fee.",
+          "Earlier prices were €100 per month, €240 for three months and €600 per year. Ask for current prices.",
+        ],
+        links: [
+          { label: "Ask about Premium", href: "mailto:contact@valuatum.com" },
         ],
       },
       {
         id: "sample-report-pdf",
-        title: "Sample report (PDF)",
+        title: "Earlier report example",
+        paragraphs: [
+          "An example of the Estimator report format. The current layout can differ.",
+        ],
         links: [
           {
-            label: "Legacy example: View Sample Report",
+            label: "Open the example PDF",
             href: "https://www.valuatum.com/wp-content/uploads/sites/10/2025/11/DemoCompanyValuationReport.pdf",
           },
         ],
@@ -1268,125 +1082,13 @@ export const contentPages: ContentPage[] = [
           src: "/legacy-assets/legacy-manual-input-sample-report.png",
           alt: "Sample company valuation report (earlier interface)",
         },
-        paragraphs: [
-          "This screenshot shows the earlier report format. For current examples, visit the sample reports page.",
-          "Download a sample company valuation report to see the structure, contents, and level of detail.",
-        ],
-      },
-      {
-        id: "estimator-premium",
-        title: "Valuatum Estimator Premium",
-        paragraphs: [
-          "The basic Estimator has a free option. Estimator Premium adds company branding and lets you choose the report’s tables, figures and graphs. You can also create user accounts for colleagues or customers.",
-          "Custom report templates are available for a one-time fee.",
-          "Historical Premium pricing started at 50 EUR per month with an annual subscription. Contact us for current pricing.",
-          "Ask about Premium at contact@valuatum.com.",
-        ],
-        links: [
-          {
-            label: "contact@valuatum.com",
-            href: "mailto:contact@valuatum.com",
-          },
-        ],
-      },
-      {
-        id: "premium-features-include",
-        title: "Premium features include",
-        bullets: [
-          "Custom branding: add your company logo to valuation reports",
-          "Report layout: choose which tables, figures and graphs appear",
-          "User accounts: create credentials for colleagues or clients",
-          "Client access: give your customers access to the valuation software",
-          "Custom report templates: available for a one-time fee",
-          "Priority support: ask us about the support included in your plan",
-        ],
-      },
-      {
-        id: "ready-to-upgrade",
-        title: "Ready to upgrade?",
-        paragraphs: [
-          "Contact us to learn more about premium features for your business valuation needs.",
-        ],
-        links: [
-          {
-            label: "Contact Us",
-            href: "/support",
-          },
-        ],
-      },
-      {
-        id: "more-resources",
-        title: "More resources",
-        bullets: [
-          "Key Features",
-          "User Manual",
-          "Company Valuation Methods",
-          "Common Questions (FAQ)",
-        ],
-        links: [
-          {
-            label: "Key Features",
-            href: "/solutions/manual-data-input-company-valuation/key-features",
-          },
-          {
-            label: "User Manual",
-            href: "/solutions/manual-data-input-company-valuation/user-manual",
-          },
-          {
-            label: "Company Valuation Methods",
-            href: "/resources/company-valuation/methods",
-          },
-          {
-            label: "Common Questions (FAQ)",
-            href: "/support/faq",
-          },
-        ],
-      },
-      {
-        id: "premium-price-reference",
-        title: "Premium subscription reference",
-        paragraphs: [
-          "Historical Estimator Premium prices are listed below. Confirm current plans with Valuatum before ordering.",
-        ],
-        links: [
-          {
-            label: "Ask about Premium plans",
-            href: "mailto:contact@valuatum.com",
-          },
-        ],
-        bullets: [
-          "Monthly subscription: 100 EUR per month.",
-          "Three-month subscription: 240 EUR total, equivalent to 80 EUR per month.",
-          "Annual subscription: 600 EUR total, equivalent to 50 EUR per month.",
-        ],
-      },
-      {
-        id: "existing-service-links",
-        title: "Open the manual input service",
-        links: [
-          {
-            label: "Register for manual input valuation",
-            href: "https://estimator.valuatum.com/AspAndUserCreation.action?templateAspQueryKey=PPVTemplate&userType=&popup=true",
-          },
-          {
-            label: "Sign in to Valuatum Estimator",
-            href: "https://estimator.valuatum.com/",
-          },
-          {
-            label: "Open the demo environment",
-            href: "https://estimator-demo.valuatum.com",
-          },
-        ],
       },
     ],
     kind: "solution",
     related: [
-      "/resources/company-valuation/what-is-company-valuation",
-      "/resources/company-valuation/methods",
       "/solutions/pdf-based-company-valuation",
-      "/support",
-      "/solutions/manual-data-input-company-valuation/key-features",
-      "/solutions/manual-data-input-company-valuation/user-manual",
+      "/resources/company-valuation/methods",
+      "/support/faq",
     ],
   },
   {
@@ -1394,13 +1096,12 @@ export const contentPages: ContentPage[] = [
     title: "Key features",
     description:
       "Explore key features like editable assumptions, scenarios, peer comparisons, and valuation report export.",
-    eyebrow: "Solutions",
     intro:
       "Valuatum Estimator lets you enter company financials, generate forecasts, compare valuation methods and create reports. Watch the preview video below to see the interface.",
     sections: [
       {
         id: "overview",
-        title: "Overview",
+        title: "What Estimator does",
         bullets: [
           "Create automatic valuation reports and estimates",
           "Peer comparisons; earlier service documentation described up to 200,000 companies",
@@ -1445,34 +1146,6 @@ export const contentPages: ContentPage[] = [
           },
         ],
       },
-      {
-        id: "related-pages",
-        title: "Related pages",
-        bullets: [
-          "Back to manual input valuation",
-          "User Manual",
-          "What is company valuation?",
-          "Support FAQ",
-        ],
-        links: [
-          {
-            label: "Back to manual input valuation",
-            href: "/solutions/manual-data-input-company-valuation",
-          },
-          {
-            label: "User Manual",
-            href: "/solutions/manual-data-input-company-valuation/user-manual",
-          },
-          {
-            label: "What is company valuation?",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
-          {
-            label: "Support FAQ",
-            href: "/support/faq",
-          },
-        ],
-      },
     ],
     kind: "solution",
     related: [
@@ -1488,7 +1161,6 @@ export const contentPages: ContentPage[] = [
     title: "User manual",
     description:
       "Step-by-step instructions for entering data, editing assumptions, and creating valuation reports in Valuatum Tools.",
-    eyebrow: "Valuatum Estimator guide",
     intro:
       "Use this guide to enter data, generate and adjust forecasts, create reports, and review formulas in Valuatum Estimator. The screenshots show an earlier interface. Contact support during European business hours if your service looks different.",
     sections: [
@@ -1707,34 +1379,6 @@ export const contentPages: ContentPage[] = [
           "When equity and liabilities exceed assets, the system adds the difference to 'Cash (generated)'.",
         ],
       },
-      {
-        id: "related-pages",
-        title: "Related pages",
-        bullets: [
-          "Manual input valuation tool",
-          "Key Features",
-          "Support",
-          "FAQ",
-        ],
-        links: [
-          {
-            label: "Manual input valuation tool",
-            href: "/solutions/manual-data-input-company-valuation",
-          },
-          {
-            label: "Key Features",
-            href: "/solutions/manual-data-input-company-valuation/key-features",
-          },
-          {
-            label: "Support",
-            href: "/support",
-          },
-          {
-            label: "FAQ",
-            href: "/support/faq",
-          },
-        ],
-      },
     ],
     kind: "solution",
     related: [
@@ -1748,112 +1392,18 @@ export const contentPages: ContentPage[] = [
   },
   {
     path: "/solutions/pdf-based-company-valuation",
-    title: "PDF-based company valuation",
+    title: "Value a company from a PDF statement",
     description:
       "Upload a PDF financial statement to extract key figures and estimate company value. Edit assumptions and generate a valuation report.",
-    eyebrow: "Solutions",
     intro:
-      "Upload a PDF financial statement to extract financial figures, build forecasts, and generate a business valuation report. Review the extracted data and adjust assumptions before sharing your report. You can also enter the figures manually.",
+      "Upload a financial statement for a company in any country. The service extracts the figures, builds a forecast and estimates the value.",
     sections: [
       {
-        id: "overview",
-        title: "Overview",
-        links: [
-          {
-            label: "manual data input option",
-            href: "/solutions/manual-data-input-company-valuation",
-          },
-        ],
-      },
-      {
-        id: "how-this-company-valuation-software-helps",
-        title: "PDF extraction and editable assumptions",
-        bullets: [
-          "PDF extraction: import financial figures from a statement, then review them before using the forecasts and report.",
-          "Editable assumptions: adjust forecasts and compare scenarios.",
-          "Valuation methods: compare DCF, multiples and market-based approaches where applicable.",
-        ],
-      },
-      {
-        id: "key-benefits-of-our-company-value-calculator",
-        title: "What the PDF service includes",
-        bullets: [
-          "Use a company’s PDF financial statements as the starting point, including companies outside Finland and Denmark; extraction depends on the file and available financial information",
-          "Five valuation methods, applied where the financial data supports them",
-          "Key financial metrics and credit risk analysis included",
-          "Industry comparisons and peer benchmarking",
-          "Credit-based access with free and paid options; check the service for current allowances and prices",
-        ],
-      },
-      {
-        id: "ai-powered-company-valuation-for-businesses-of-all-sizes",
-        title: "From a PDF statement to a valuation report",
+        id: "from-statement-to-report",
+        title: "From statement to report",
         diagram: "pdf-process",
         paragraphs: [
-          "The PDF service extracts financial figures, creates forecasts and calculates valuation results. Review the figures against the statement and adjust assumptions to reflect the company’s situation.",
-          "The solutions overview also includes manual data entry and country-specific services.",
-        ],
-        bullets: [
-          "Upload a PDF financial statement.",
-          "Review the extracted figures, forecasts and valuation report.",
-          "Adjust the financial figures and assumptions for your scenario.",
-          "Download a report using your adjusted figures.",
-        ],
-        links: [
-          {
-            label: "solutions overview",
-            href: "/",
-          },
-        ],
-      },
-      {
-        id: "how-our-company-valuation-calculator-works",
-        title: "How our company valuation calculator works",
-        paragraphs: [
-          "Upload a PDF financial statement, from a short statement to a full annual report. Extraction depends on the file and its financial information.",
-        ],
-        image: {
-          src: "/legacy-assets/legacy-pdf-import-upload.png",
-          alt: "PDF upload for company valuation (earlier interface)",
-        },
-      },
-      {
-        id: "automated-extraction-of-financial-data-from-a-pdf-statement-legacy-screenshot",
-        title:
-          "Automated extraction of financial data from a PDF statement (earlier interface)",
-        image: {
-          src: "/legacy-assets/legacy-pdf-import-processing.png",
-          alt: "Automated extraction of financial data from a PDF statement (earlier interface)",
-        },
-        paragraphs: [
-          "The service uses AI to extract financial figures from the PDF.",
-          "It then generates forecasts and calculates values using methods including DCF.",
-        ],
-      },
-      {
-        id: "company-value-calculation-results-legacy-screenshot",
-        title: "Company value calculation results (earlier interface)",
-        image: {
-          src: "/legacy-assets/legacy-pdf-import-results.jpg",
-          alt: "Company value calculation results (earlier interface)",
-        },
-      },
-      {
-        id: "professional-company-valuation-report-legacy-screenshot",
-        title: "Professional company valuation report (earlier interface)",
-        image: {
-          src: "/legacy-assets/legacy-pdf-import-report.png",
-          alt: "Professional company valuation report (earlier interface)",
-        },
-        paragraphs: [
-          "This screenshot shows the earlier report format. For current examples, visit the sample reports page.",
-          "Download your professional business valuation and credit risk report",
-        ],
-        links: [
-          {
-            label: "How PDF-based company valuation works",
-            href: "https://www.youtube.com/watch?v=TkujkI6Riu4",
-          },
+          "Check the extracted figures against the statement before you use the report. Extraction depends on the file, and scanned PDFs may need more review.",
         ],
         video: {
           id: "TkujkI6Riu4",
@@ -1861,344 +1411,213 @@ export const contentPages: ContentPage[] = [
         },
       },
       {
-        id: "why-choose-our-company-valuation-tool",
-        title: "Report features",
+        id: "what-the-report-covers",
+        title: "What the PDF service includes",
         bullets: [
-          "PDF extraction: review financial figures imported from your statement",
-          "Editable forecasts: adjust growth, margins and other assumptions",
-          "Valuation methods: compare DCF, multiples and market-based approaches",
-          "Credit risk assessment: Credit score and default probability included",
-          "PDF reports: share the financial data, forecasts and valuation analysis",
+          "Editable forecasts and assumptions",
+          "Up to five valuation methods, where the data supports them",
+          "Key figures and a credit risk analysis",
+          "Industry and peer comparisons",
+          "A PDF report with your adjusted figures",
         ],
-        paragraphs: [
-          "Learn more about the valuation approaches used in our company valuation software on our DCF and multiples methods page. You can also read our introduction to what company valuation is.",
-        ],
+        image: {
+          src: "/legacy-assets/legacy-pdf-import-report.png",
+          alt: "Company valuation report from the PDF service (earlier interface)",
+        },
         links: [
-          {
-            label: "DCF and multiples methods",
-            href: "/resources/company-valuation/methods",
-          },
-          {
-            label: "what company valuation is",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
+          { label: "How the methods work", href: "/resources/company-valuation/methods" },
         ],
       },
       {
-        id: "related-pages",
-        title: "Related pages",
-        bullets: [
-          "Frequently Asked Questions",
-          "Finnish Company Valuation",
-          "Danish Company Valuation",
+        id: "norwegian-accounts",
+        title: "Norwegian companies",
+        paragraphs: [
+          "We can fetch the published accounts for you.",
         ],
         links: [
-          {
-            label: "Frequently Asked Questions",
-            href: "/support/faq",
-          },
-          {
-            label: "Finnish Company Valuation",
-            href: "https://arvonmaaritys.fi/",
-          },
-          {
-            label: "Danish Company Valuation",
-            href: "/solutions/danish-company-valuation",
-          },
+          { label: "Find a Norwegian company", href: serviceLinks.norway },
         ],
       },
       {
         id: "service-access",
-        title: "Open PDF valuation",
+        title: "Sign in",
         links: [
-          {
-            label: "Existing PDF analysis login",
-            href: "https://pdfanalysis.valuatum.com/Login.action",
-          },
+          { label: "Sign in to PDF analysis", href: "https://pdfanalysis.valuatum.com/Login.action" },
         ],
       },
     ],
     kind: "solution",
     related: [
       "/solutions/manual-data-input-company-valuation",
-      "/",
-      "/resources/company-valuation/methods",
-      "/resources/company-valuation/what-is-company-valuation",
       "/support/faq",
-      "/solutions/finnish-company-valuation",
     ],
   },
   {
     path: "/solutions/danish-company-valuation",
     title: "Danish company valuation",
-    description:
-      "Value a Danish company at creditreports.dk, with financial data for 400,000+ Danish companies and a free company view for each.",
-    eyebrow: "Solutions",
-    intro:
-      "Danish company valuations are available at creditreports.dk, our Danish service. Search by company name or CVR number. Every company has a free company view.",
+    description: countryOrderLinksEnabled
+      ? "Order an English valuation report for an eligible Danish company. Search by name or CVR number. €79 including applicable VAT."
+      : "Request an English valuation report for a Danish company. Search by name or CVR number. Quote within one business day.",
+    intro: "Find the company and get an English valuation report.",
+    orderCountry: "DK",
     sections: [
       {
-        id: "valuatum-tools-in-creditreports-dk",
-        title: "Search Danish companies at CreditReports.dk",
+        id: "data-and-currency",
+        title: "Data and currency",
         paragraphs: [
-          "CreditReports.dk covers over 400,000 Danish companies with data from the Danish Central Business Register.",
-          'For an example, open GN STORE NORD A/S below, click "Full version", then choose the Valuation page.',
-          "You can search for any Danish company in Creditreports.dk's business directory using the search bar on the front page.",
+          "The report uses financial statements in Valuatum’s Danish company database. Available years and fields vary by company, and some companies have no usable accounts.",
+          "Online reports need the company’s published revenue. Many smaller Danish companies publish gross profit instead. For those, request a quote or use your own figures.",
+          "Figures stay in the company’s reporting currency, DKK or EUR.",
         ],
         links: [
-          {
-            label: "Creditreports.dk",
-            href: "https://creditreports.dk",
-          },
-          {
-            label: "GN STORE NORD A/S financial data and valuation",
-            href: "https://companies.creditreports.dk/en/companies/330011/gn-store-nord-as/",
-          },
-          {
-            label: "CreditReports.dk company directory",
-            href: "https://companies.creditreports.dk",
-          },
+          { label: "Request a quote", href: "/contact-international?country=Denmark" },
+          { label: "Use your own figures", href: "/solutions/manual-data-input-company-valuation" },
         ],
       },
       {
-        id: "features",
-        title: "Features",
-        bullets: [
-          "Data for 400,000+ Danish companies",
-          "Free company view with key financials and credit risk summary",
-          "No financial data input required",
-        ],
+        id: "valuation-methods",
+        title: "How to read the result",
         paragraphs: [
-          "Learn more about what company valuation is or explore the valuation methods used in our reports.",
+          "The valuation is an estimate based on the available data and assumptions. The price a buyer and seller agree can differ.",
         ],
         links: [
-          {
-            label: "what company valuation is",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
-          {
-            label: "valuation methods",
-            href: "/resources/company-valuation/methods",
-          },
+          { label: "Read a Danish sample report (JYSK A/S, PDF)", href: "/reports/jysk-as-english-example.pdf" },
+          { label: "How the methods work", href: "/resources/company-valuation/methods" },
         ],
       },
       {
-        id: "related-pages",
-        title: "Related pages",
-        bullets: [
-          "Already have financial figures? Try manual input",
-          "Support FAQ",
-          "Need an English report? Request one",
-        ],
-        links: [
-          {
-            label: "Already have financial figures? Try manual input",
-            href: "/solutions/manual-data-input-company-valuation",
-          },
-          {
-            label: "Support FAQ",
-            href: "/support/faq",
-          },
-          {
-            label: "Need an English report? Request one",
-            href: "/contact-international?country=Denmark",
-          },
-        ],
-      },
-      {
-        id: "access-and-pricing",
-        title: "Access and pricing",
+        id: "creditreports",
+        title: "Danish company information",
         paragraphs: [
-          "Company views are free. Paid reports and their prices are listed on the CreditReports.dk website.",
+          "CreditReports.dk is a separate service with Danish company information and its own reports and prices.",
         ],
         links: [
-          {
-            label: "Search Danish companies",
-            href: "https://companies.creditreports.dk/en/",
-          },
-          {
-            label: "Current CreditReports.dk pricing",
-            href: "https://www.creditreports.dk/en/",
-          },
+          { label: "Browse CreditReports.dk", href: "https://companies.creditreports.dk/en/" },
         ],
       },
     ],
     kind: "solution",
-    related: [
-      "/resources/company-valuation/what-is-company-valuation",
-      "/resources/company-valuation/methods",
-      "/solutions/manual-data-input-company-valuation",
-      "/support/faq",
-      "/contact-international",
-    ],
+    related: [],
   },
   {
-    path: "/solutions/finnish-company-valuation",
-    title: "Finnish company valuation",
-    description:
-      "Search for a Finnish company and order a valuation report through arvonmaaritys.fi.",
-    eyebrow: "Solutions",
-    intro:
-      "Search for a company on arvonmaaritys.fi, order its valuation report, then review the assumptions and report in the service.",
+    path: "/solutions/swedish-company-valuation",
+    title: "Swedish company valuation",
+    description: countryOrderLinksEnabled
+      ? "Order an English valuation report for an eligible Swedish company, with figures in SEK. €79 including applicable VAT."
+      : "Request an English valuation report for a Swedish company, with figures in SEK. Quote within one business day.",
+    intro: "Find the company and get an English valuation report.",
+    orderCountry: "SE",
     sections: [
       {
-        id: "overview",
-        title: "Overview",
+        id: "coverage-and-input",
+        title: "Data and currency",
         paragraphs: [
-          "The Finnish service lets customers search companies and order valuation reports. Customers can review assumptions and report output after ordering.",
-        ],
-        links: [
-          {
-            label: "Search and order at arvonmaaritys.fi",
-            href: "https://arvonmaaritys.fi/",
-          },
+          "The report uses annual reports filed with Bolagsverket. Coverage is partial: some companies are missing, and the available years or figures can be incomplete.",
+          "Figures stay in SEK.",
         ],
       },
       {
-        id: "what-you-get",
-        title: "What you get",
-        bullets: [
-          "Search for a company and order its valuation report through arvonmaaritys.fi.",
-          "Review the report assumptions and valuation output in the service.",
+        id: "valuation-methods",
+        title: "How to read the result",
+        paragraphs: [
+          "The valuation is an estimate based on the available data and assumptions. The price a buyer and seller agree can differ.",
         ],
         links: [
-          {
-            label: "valuation methods",
-            href: "/resources/company-valuation/methods",
-          },
+          { label: "Read a sample report", href: "/sample-report" },
+          { label: "How the methods work", href: "/resources/company-valuation/methods" },
         ],
       },
+    ],
+    kind: "solution",
+    related: [],
+  },
+  {
+    path: "/solutions/norwegian-company-valuation",
+    title: "Norwegian company valuation",
+    description:
+      "Find a Norwegian company and value it from its latest published accounts. The first report is free with an account.",
+    intro: "Find the company and value it from its latest published accounts.",
+    orderCountry: "NO",
+    sections: [
       {
         id: "how-it-works",
         title: "How it works",
         bullets: [
-          "Search for the company by name.",
-          "Order its valuation report.",
-          "Review the assumptions and report in the service.",
-        ],
-        links: [
-          {
-            label: "Open arvonmaaritys.fi",
-            href: "https://arvonmaaritys.fi/",
-          },
+          "Choose the company. We fetch its latest published accounts from the Brønnøysund register.",
+          "The accounts go to our PDF service. Create an account there to open the report.",
+          "Check the extracted figures against the accounts and adjust the assumptions.",
         ],
       },
       {
-        id: "related-pages",
-        title: "Related pages",
-        bullets: [
-          "What is company valuation?",
-          "PDF-based valuation for any company",
-          "Frequently asked questions",
-          "Contact us about Finnish valuations",
+        id: "valuation-methods",
+        title: "How to read the result",
+        paragraphs: [
+          "The valuation is an estimate based on the extracted figures and assumptions. The price a buyer and seller agree can differ.",
         ],
         links: [
-          {
-            label: "What is company valuation?",
-            href: "/resources/company-valuation/what-is-company-valuation",
-          },
-          {
-            label: "PDF-based valuation for any company",
-            href: "/solutions/pdf-based-company-valuation",
-          },
-          {
-            label: "Frequently asked questions",
-            href: "/support/faq",
-          },
-          {
-            label: "Contact us about Finnish valuations",
-            href: "https://arvonmaaritys.fi/",
-          },
-        ],
-      },
-      {
-        id: "access-the-service",
-        title: "Open the Finnish valuation service",
-        links: [
-          {
-            label: "Search and order a Finnish valuation report",
-            href: "https://arvonmaaritys.fi/",
-          },
-          {
-            label: "Sample Finnish valuation report (Heeros Oyj, 4 August 2026)",
-            href: "https://arvonmaaritys.fi/samples/heeros-oyj.pdf",
-          },
+          { label: "Request a quote for an English report instead", href: "/contact-international?country=Norway" },
+          { label: "How the methods work", href: "/resources/company-valuation/methods" },
         ],
       },
     ],
     kind: "solution",
-    related: [
-      "/resources/company-valuation/methods",
-      "/resources/company-valuation/what-is-company-valuation",
-      "/solutions/pdf-based-company-valuation",
-      "/support/faq",
-      "/contact-finland",
+    related: [],
+  },
+  {
+    path: "/solutions/finnish-company-valuation",
+    title: "Finnish company valuations",
+    description:
+      "Search for a Finnish company and order a valuation report through arvonmaaritys.fi.",
+    intro:
+      "Finnish companies have their own service. Search for the company at arvonmaaritys.fi, order its report, and review the assumptions and results there.",
+    sections: [
+      {
+        id: "another-route",
+        title: "Use your own statements",
+        paragraphs: ["If you have the financial statements, you can also upload them as a PDF."],
+        links: [
+          { label: "Upload a PDF statement", href: "/solutions/pdf-based-company-valuation" },
+        ],
+      },
     ],
+    kind: "solution",
+    related: [],
   },
   {
     path: "/solutions/international-company-valuation",
-    title: "International company valuation",
+    title: "Valuation for any other country",
     description:
       "Request a valuation report for a company in any country. Quote within one business day, PDF report 2–3 business days after you accept.",
-    eyebrow: "International coverage",
     intro:
-      "Request a valuation report for a company in any country. We check the available data and send a quote within one business day. The PDF report follows 2–3 business days after you accept.",
+      "Send us the company name and country. We check what data is available and quote a price.",
     sections: [
       {
-        id: "how-it-works",
-        title: "How a report request works",
-        bullets: [
-          "Send the company name, country and business ID if you have it.",
-          "Within one business day, we tell you what data is available and send a quote.",
-          "Accept the quote, and we send an invoice.",
-          "The PDF report arrives by email 2–3 business days after you accept.",
-        ],
-        links: [
-          {
-            label: "Request a company report",
-            href: "/contact-international",
-          },
-          {
-            label: "Request a report for Amazon.com, Inc.",
-            href: "/contact-international?country=United%20States&company=Amazon.com%2C%20Inc.",
-          },
-          {
-            label: "Request a report for a Norwegian company",
-            href: "/contact-international?country=Norway",
-          },
-        ],
-      },
-      {
         id: "price-and-payment",
-        title: "Price and payment",
+        title: "Why we quote each report",
         paragraphs: [
-          "The price depends on the data available for the company and the scope of the report, so we quote each request. You see the price before any work starts, and you pay by invoice.",
+          "The price depends on the data available for the company and the scope of the report. You see the price before any work starts.",
         ],
       },
       {
         id: "have-the-financial-statements",
-        title: "Have the financial statements?",
+        title: "Use your own statements",
         paragraphs: [
-          "Drop the PDF at the top of this page instead, or enter a Norwegian organisation number to fetch the latest accounts from the Brønnøysund register. You create an account and get the PDF valuation tool's report straight away, without a request. The first report is free.",
+          "If you have the financial statements, upload a PDF or enter the figures yourself.",
+        ],
+        links: [
+          { label: "Upload a PDF statement", href: "/solutions/pdf-based-company-valuation" },
+          { label: "Enter the figures", href: "/solutions/manual-data-input-company-valuation" },
         ],
       },
     ],
     kind: "solution",
-    related: [
-      "/contact-international",
-      "/resources/company-valuation/methods",
-      "/resources/company-valuation/what-is-company-valuation",
-      "/solutions/pdf-based-company-valuation",
-      "/solutions/manual-data-input-company-valuation",
-      "/support/faq",
-    ],
+    related: [],
   },
   {
     path: "/solutions/why-do-you-need-company-valuation",
     title: "Why do you need company valuation?",
     description:
       "Learn when to use a business valuation for a sale, fundraising, ownership change or financing, and which assumptions affect the estimate.",
-    eyebrow: "Solutions",
     intro:
       "Use a company valuation to prepare for a sale, assess an investment, raise capital or plan an ownership change. Reviewing the data, forecasts and assumptions helps you explain the estimated value to the people involved.",
     sections: [
@@ -2215,7 +1634,7 @@ export const contentPages: ContentPage[] = [
       },
       {
         id: "overview",
-        title: "Overview",
+        title: "When a valuation helps",
         paragraphs: [
           "A valuation helps you estimate business value, compare it with peers, and examine the drivers and risks behind the result.",
           "Company valuation is useful in many different situations, for example:",

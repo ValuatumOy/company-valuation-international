@@ -34,7 +34,7 @@ try {
       );
       await page
         .getByRole("navigation", { name: "Mobile navigation", exact: true })
-        .getByRole("link", { name: "Resources", exact: true })
+        .getByRole("link", { name: "Guides", exact: true })
         .click();
       await page.waitForURL(`${base}/resources`);
       assert.equal(
@@ -45,9 +45,12 @@ try {
       );
       await page.goto(base);
     }
-    await page.locator(".hero").getByRole("link", { name: "Find your valuation", exact: true }).click();
-    await page.waitForFunction(() => Math.abs(document.querySelector("#solutions").getBoundingClientRect().top - 100) < 10);
-    const closingAction = page.locator(".closing-cta").getByRole("link", { name: "Find your valuation", exact: true });
+    // The country choice is on the first screen.
+    for (const card of await page.locator(".country-card").all()) {
+      const box = await card.boundingBox();
+      assert.ok(box.y + box.height <= viewport.height, `${viewport.width}px: country choice below the first screen`);
+    }
+    const closingAction = page.locator(".closing-cta").getByRole("link", { name: "Choose a country", exact: true });
     await closingAction.scrollIntoViewIfNeeded();
     assert.ok(await page.locator("#solutions").evaluate((el) => el.getBoundingClientRect().top < -1000));
     await closingAction.click();
@@ -119,6 +122,8 @@ try {
   const brregPaths = [];
   await pdfPage.route("**/*", (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === "/api/order/norway/search")
+      return route.fulfill({ json: { companies: [{ fid: 955497643, company_name: "Norwegian test company", company_code: "955497643" }] } });
     if (url.origin === new URL(base).origin) return route.continue();
     if (url.hostname.endsWith(".lambda-url.eu-west-1.on.aws"))
       return route.fulfill({ json: { sessionId: "check-session", uploadUrl: "https://upload.example/file.pdf", s3Key: "k" } });
@@ -147,16 +152,19 @@ try {
   await pdfPage.dispatchEvent(".pdf-drop", "drop", { dataTransfer: dropped });
   await pdfPage.waitForURL(/pdfanalysis\.valuatum\.com.*uploadSession=check-session/);
   assert.deepEqual(putBodies, ["PUT"]);
-  await pdfPage.goto(`${base}/solutions/pdf-based-company-valuation`, { waitUntil: "networkidle" });
-  const orgnr = pdfPage.getByLabel("Norwegian company? Enter its organisation number", { exact: true });
+  await pdfPage.goto(`${base}/solutions/norwegian-company-valuation`, { waitUntil: "networkidle" });
+  const orgnr = pdfPage.getByRole("searchbox", { name: "Company name or organisation number", exact: true });
   const getAccounts = pdfPage.getByRole("button", { name: "Get latest accounts", exact: true });
   await orgnr.fill("12345");
-  await getAccounts.click();
-  assert.equal(await pdfPage.locator(".pdf-drop-error").innerText(), "Enter the nine-digit organisation number.");
+  await pdfPage.getByText("Enter the nine-digit organisation number.", { exact: true }).waitFor();
+  assert.equal(await getAccounts.count(), 0);
   await orgnr.fill("000000000");
   await getAccounts.click();
-  await pdfPage.locator(".pdf-drop-error", { hasText: "No published accounts" }).waitFor();
-  await orgnr.fill("955 497 643");
+  const registerError = pdfPage.locator(".order-error", { hasText: "No published accounts" });
+  await registerError.waitFor();
+  assert.equal(await registerError.getByRole("link", { name: /Request a quote/ }).getAttribute("href"), "/contact-international?country=Norway&identifier=000000000");
+  await orgnr.fill("Norwegian test");
+  await pdfPage.getByRole("button", { name: /Norwegian test company/ }).click();
   await getAccounts.click();
   await pdfPage.waitForURL(/pdfanalysis\.valuatum\.com.*uploadSession=check-session/);
   assert.ok(brregPaths.some((p) => p.endsWith("/955497643/2025")), `latest year fetched: ${brregPaths}`);

@@ -5,6 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { acceptsCurrency, isOrderCountry } from "@/lib/order-countries";
 
 type Forecast = { years: number[]; net_sales: number[]; ebit: number[] };
+type ForecastDraft = { years: number[]; net_sales: string[]; ebit: string[] };
+const parseForecastValue = (value: string) => {
+  const normalized = value.trim().replace(",", ".");
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized)) return null;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+const draftOf = (forecast: Forecast): ForecastDraft => ({ years: [...forecast.years], net_sales: forecast.net_sales.map(value => String(value / 1000)), ebit: forecast.ebit.map(value => String(value / 1000)) });
 type Question = { id: string; question: string; why_it_matters?: string };
 type ReportInput = { meta?: { country_code?: string; currency?: string; company_name?: string }; forecast?: Forecast; clarification_requests?: Question[] };
 type Run = { status: string; params?: { country_code?: string; source_currency?: string }; input_data?: ReportInput; results?: { order: number; parsed_json?: ReportInput }[]; report?: { meta?: { company_name?: string }; clarification_requests?: { id: string; question: string; why_it_matters?: string }[] } };
@@ -13,10 +21,12 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
   const params = useSearchParams();
   const [rid, setRid] = useState(params.get("rid") || "");
   const key = params.get("key") || "";
-  const [run, setRun] = useState<Run | null>(null), [forecast, setForecast] = useState<Forecast | null>(null);
-  const [html, setHtml] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const [run, setRun] = useState<Run | null>(null), [forecast, setForecast] = useState<ForecastDraft | null>(null);
+  const [html, setHtml] = useState(""), [error, setError] = useState(""), [loadFailed, setLoadFailed] = useState(false), [busy, setBusy] = useState(false);
+  const [retryGeneration, setRetryGeneration] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({}), [extraReview, setExtraReview] = useState(false);
   const [reviewContext, setReviewContext] = useState("");
+  const [linkCopied, setLinkCopied] = useState<"" | "yes" | "failed">("");
   const headers = useCallback(() => ({ Authorization: `Bearer ${key}`, "Content-Type": "application/json" }), [key]);
   const input = run?.input_data || run?.results?.find(result => result.order === 0)?.parsed_json;
   const currency = input?.meta?.currency || run?.params?.source_currency || "";
@@ -42,10 +52,11 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
     const country = source?.meta?.country_code || next.params?.country_code;
     if (!isOrderCountry(country)) throw new Error("This page is for reports ordered on this website. Open your report through the service where you ordered it.");
     setRun(next);
-    if (next.status === "awaiting_forecast" && source?.forecast) setForecast(previous => previous || structuredClone(source.forecast!));
+    if (next.status === "awaiting_forecast" && source?.forecast) setForecast(previous => previous || draftOf(source.forecast!));
     if (["ok", "validation_failed"].includes(next.status)) {
       const report = await fetch(`/api/report/${rid}/report.html`, { headers: headers(), cache: "no-store" });
-      if (report.ok) setHtml(await report.text());
+      if (!report.ok) throw new Error("The report is ready, but its report page could not be loaded. Retry to check again.");
+      setHtml(await report.text());
     }
     return next.status;
   }, [headers, rid, paidToken, changeRun, setRun, setForecast, setHtml]);
@@ -54,10 +65,10 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
     let stopped = false, timer: ReturnType<typeof setTimeout>;
     async function poll() {
       try { const status = await refresh(); if (!stopped && !["ok", "validation_failed", "error"].includes(status)) timer = setTimeout(poll, 5000); }
-      catch (failure) { if (!stopped) setError(failure instanceof Error ? failure.message : "Please retry opening the report."); }
+      catch (failure) { if (!stopped) { setLoadFailed(true); setError(failure instanceof Error ? failure.message : "Please retry opening the report."); } }
     }
     void poll(); return () => { stopped = true; clearTimeout(timer); };
-  }, [refresh, validLink]);
+  }, [refresh, validLink, retryGeneration]);
   useEffect(() => {
     if (!validLink || !paidToken || !paidSession || !/^[a-f0-9]{32}$/.test(paidParentRid)) return;
     let active = true;
@@ -81,15 +92,34 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
   }, [paidToken, paidSession, paidParentRid, headers, changeRun, validLink]);
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!forecast) return;
+    const netSales = forecast.net_sales.map(parseForecastValue), ebit = forecast.ebit.map(parseForecastValue);
+    if ([...netSales, ...ebit].some(value => value === null)) {
+      setError("Enter a number in each marked field before starting the report.");
+      event.currentTarget.querySelector<HTMLInputElement>("[aria-invalid=true]")?.focus();
+      return;
+    }
     setBusy(true); setError("");
-    const original = input?.forecast;
-    const edits = forecast.years.flatMap((year, i) => (["net_sales", "ebit"] as const).filter(variable => original?.[variable][i] !== forecast[variable][i]).map(variable => ({ varname: variable === "net_sales" ? "ns" : "ebit", year, value: forecast[variable][i] / 1000 })));
+    const source = input?.forecast;
+    const edits = forecast.years.flatMap((year, i) => (["net_sales", "ebit"] as const).filter(variable => {
+      const originalValue = source?.[variable]?.[i];
+      return originalValue === undefined || originalValue / 1000 !== (variable === "net_sales" ? netSales[i] : ebit[i]);
+    }).map(variable => ({ varname: variable === "net_sales" ? "ns" : "ebit", year, value: variable === "net_sales" ? netSales[i] : ebit[i] })));
     try {
       const response = await fetch(`${pipelineBaseUrl}/api/runs/${rid}/generate-forecast`, { method: "POST", headers: headers(), body: JSON.stringify({ forecast_edits: edits }) });
       if (!response.ok) throw new Error("The forecast could not be submitted. Please check the figures and try again.");
       await refresh();
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Please retry."); }
     finally { setBusy(false); }
+  }
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/report?rid=${encodeURIComponent(rid)}&key=${encodeURIComponent(key)}`);
+      setLinkCopied("yes");
+    } catch { setLinkCopied("failed"); }
+  }
+  async function retry() {
+    setError(""); setLoadFailed(false);
+    setRetryGeneration(previous => previous + 1);
   }
   async function download() {
     setBusy(true); setError("");
@@ -117,13 +147,110 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Please retry."); }
     finally { setBusy(false); }
   }
-  if (!validLink) return <section className="order-panel"><p>Open the report using the private link from your order confirmation.</p></section>;
-  return <section className="order-panel"><h2>{input?.meta?.company_name || run?.report?.meta?.company_name || "Your company"}</h2>{error && <p role="alert" className="order-error">{error}</p>}
-    {!run && <p role="status">Loading your order…</p>}
-    {run?.status === "awaiting_forecast" && forecast && isOrderCountry(runCountry) && acceptsCurrency(runCountry, currency) && <form onSubmit={start}><h3>Review the forecast</h3><p>Amounts are in millions of {currency}. These are model forecasts, not company guidance. Change revenue and operating profit where you have better assumptions.</p><div className="forecast-scroll"><table className="forecast-table"><caption>Annual forecast · million {currency}</caption><thead><tr><th>Fiscal year</th><th>Revenue</th><th>Operating profit</th></tr></thead><tbody>{forecast.years.map((year, i) => <tr key={year}><th>{year}</th>{(["net_sales", "ebit"] as const).map(variable => <td key={variable}><input aria-label={`${variable === "net_sales" ? "Revenue" : "Operating profit"} ${year}`} type="number" step="any" required value={forecast[variable][i] / 1000} onChange={event => { const amount = event.target.valueAsNumber; if (Number.isFinite(amount)) setForecast(previous => previous ? { ...previous, [variable]: previous[variable].map((value, index) => index === i ? amount * 1000 : value) } : null); }} /></td>)}</tr>)}</tbody></table></div><button className="button" disabled={busy} type="submit">{busy ? "Submitting forecast…" : "Start my report"}</button></form>}
-    {run && !["awaiting_forecast", "ok", "validation_failed", "error"].includes(run.status) && <p role="status">Preparing your report. You can return using the same order link.</p>}
-    {run?.status === "error" && <p role="alert">The report could not be completed. Contact company-valuation@valuatum.com with your order reference; you do not need to pay again.</p>}
-    {run?.status === "validation_failed" && <p role="alert">The report needs further review. Check its limitations and contact our team before using the result.</p>}
-    {html && <><button className="button" type="button" disabled={busy} onClick={download}>Download PDF</button><form className="contact-form" onSubmit={event => refine(event, extraReview)}><h3>Review your assumptions</h3><p>Provide answers or company information to refine the report. Figures change only when supported by the model and your confirmed assumptions.</p>{questions.map(question => <label className="form-field" key={question.id}>{question.question}<textarea rows={3} maxLength={2000} value={answers[question.id] || ""} onChange={event => setAnswers(previous => ({ ...previous, [question.id]: event.target.value }))} /></label>)}<label className="form-field">Additional company information<textarea name="context" rows={4} maxLength={8000} value={reviewContext} onChange={event => setReviewContext(event.target.value)} /></label>{extraReview && <p>Your included reviews have been used. An additional review costs €5 including applicable VAT.</p>}<button className="button" type="submit" disabled={busy || !hasReviewInput}>{busy ? "Preparing review…" : extraReview ? "Buy an additional review · €5" : "Refine my report"}</button></form><iframe className="report-frame" sandbox="allow-popups" referrerPolicy="no-referrer" title="English company valuation report" srcDoc={html} /></>}
-  </section>;
+  if (!validLink) return <section className="order-panel"><p>This page opens with the private link from your order confirmation. Check that you copied the whole link.</p><p>If you cannot find it, email <a className="direct-email" href="mailto:company-valuation@valuatum.com">company-valuation@valuatum.com</a> with your payment reference.</p></section>;
+  const original = input?.forecast;
+  const editable = run?.status === "awaiting_forecast" && !!forecast && isOrderCountry(runCountry) && acceptsCurrency(runCountry, currency);
+  const invalid = !!forecast && [...forecast.net_sales, ...forecast.ebit].some(value => parseForecastValue(value) === null);
+  const changed = !!forecast && !!original && JSON.stringify(forecast) !== JSON.stringify(draftOf(original));
+  const preparing = !!run && !loadFailed && !["awaiting_forecast", "ok", "validation_failed", "error"].includes(run.status);
+  const email = <a className="direct-email" href="mailto:company-valuation@valuatum.com">company-valuation@valuatum.com</a>;
+  const errorMessage = error && <p role="alert" className="order-error">{error}</p>;
+  const privateLink = (
+    <>
+      <button className="text-link" type="button" onClick={copyLink}>{linkCopied === "yes" ? "Private link copied" : "Copy private link"}</button>
+      {linkCopied === "failed" && <span role="status">Copy the address from your browser’s address bar.</span>}
+    </>
+  );
+  return (
+    <section className={`order-panel${html ? " order-panel-report" : ""}`}>
+      <h2>{input?.meta?.company_name || run?.report?.meta?.company_name || "Your company"}</h2>
+      {!editable && !html && errorMessage}
+      {!run && !error && <p role="status">Loading your order…</p>}
+      {loadFailed && (
+        <>
+          <button className="button" type="button" onClick={retry}>Try again</button>
+          <p>If it still does not open, email {email}. You do not need to pay again.</p>
+        </>
+      )}
+      {run?.status === "awaiting_forecast" && !forecast && <p role="alert">The forecast is missing from this order. Email {email} with your order reference. You do not need to pay again.</p>}
+      {run?.status === "awaiting_forecast" && forecast && isOrderCountry(runCountry) && !acceptsCurrency(runCountry, currency) && <p role="alert">Online reports for {runCountry} support {runCountry === "SE" ? "SEK" : "the supported order currency"}. Email {email} with your order reference. You do not need to pay again.</p>}
+      {editable && (
+        <form onSubmit={start} noValidate>
+          <h3>Review the forecast</h3>
+          <p>This is a model forecast, not company guidance. Change the figures if you have better ones, then start the report. You cannot edit them here afterwards.</p>
+          <table className="forecast-table">
+            <caption>Figures in millions of {currency}</caption>
+            <thead><tr><th scope="col">Year</th><th scope="col">Revenue</th><th scope="col">Operating profit</th></tr></thead>
+            <tbody>
+              {forecast.years.map((year, i) => (
+                <tr key={year}>
+                  <th scope="row">{year}</th>
+                  {(["net_sales", "ebit"] as const).map(variable => (
+                    <td key={variable}>
+                      <input
+                        aria-label={`${variable === "net_sales" ? "Revenue" : "Operating profit"} ${year}`}
+                        aria-invalid={parseForecastValue(forecast[variable][i]) === null}
+                        aria-describedby={parseForecastValue(forecast[variable][i]) === null ? "forecast-invalid" : undefined}
+                        type="text"
+                        inputMode="text"
+                        autoComplete="off"
+                        value={forecast[variable][i]}
+                        disabled={busy}
+                        onChange={event => { setError(""); setForecast(previous => previous ? { ...previous, [variable]: previous[variable].map((value, index) => index === i ? event.target.value : value) } : null); }}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {invalid && <p id="forecast-invalid" className="field-error" role="status">Use plain numbers without spaces, such as 1250.5 or -40.</p>}
+          {errorMessage}
+          <div className="order-actions">
+            <button className="button" disabled={busy} type="submit">{busy ? "Starting your report…" : "Start my report"}</button>
+            {changed && original && !busy && <button className="text-link" type="button" onClick={() => { setError(""); setForecast(draftOf(original)); }}>Reset figures</button>}
+            {privateLink}
+          </div>
+        </form>
+      )}
+      {preparing && (
+        <>
+          <p role="status" className="order-progress">Preparing your report. This page updates when it is ready.</p>
+          <p>You can close the page and return with your private link.</p>
+          <div className="order-actions">{privateLink}</div>
+        </>
+      )}
+      {run?.status === "error" && <p role="alert">The report could not be completed. Email {email} with your order reference. You do not need to pay again.</p>}
+      {run?.status === "validation_failed" && <p role="alert" className="order-notices">This report needs further review. Read its limitations and contact {email} before using the result.</p>}
+      {run && ["ok", "validation_failed"].includes(run.status) && !html && !loadFailed && <p role="status">Loading your report…</p>}
+      {html && (
+        <>
+          <div className="order-actions">
+            <button className="button" type="button" disabled={busy} onClick={download}>Download PDF</button>
+            <a className="text-link" href="#refine">Refine the report</a>
+            {privateLink}
+          </div>
+          {errorMessage}
+          <iframe className="report-frame" sandbox="allow-popups" referrerPolicy="no-referrer" title="English company valuation report" srcDoc={html} />
+          <form className="contact-form" id="refine" onSubmit={event => refine(event, extraReview)}>
+            <h3>Refine the report</h3>
+            <p>Answer a question or add company information. Figures change only when the model and your confirmed assumptions support it.</p>
+            {questions.map(question => (
+              <label className="form-field" key={question.id}>
+                {question.question}
+                <textarea rows={3} maxLength={2000} value={answers[question.id] || ""} onChange={event => setAnswers(previous => ({ ...previous, [question.id]: event.target.value }))} />
+              </label>
+            ))}
+            <label className="form-field">
+              Additional company information
+              <textarea name="context" rows={4} maxLength={8000} value={reviewContext} onChange={event => setReviewContext(event.target.value)} />
+            </label>
+            {extraReview && <p role="status">Your included reviews have been used. An additional review costs €5 including applicable VAT.</p>}
+            <button className="button" type="submit" disabled={busy || !hasReviewInput}>{busy ? "Working…" : extraReview ? "Buy an additional review · €5" : "Refine my report"}</button>
+            {!hasReviewInput && <p className="form-note">Add an answer or information to continue.</p>}
+          </form>
+        </>
+      )}
+    </section>
+  );
 }

@@ -1,6 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fulfilOrderSession, inputMetadata, orderNotices, readInput, selectedCompanyReady, productTag } from "../src/lib/orders.ts";
+import { checkoutOrigin, fulfilOrderSession, inputMetadata, orderNotices, readInput, selectedCompanyReady, productTag } from "../src/lib/orders.ts";
+
+test("checkout returns to the configured or stable production hostname", () => {
+  const settings = {
+    ORDER_SITE_URL: "",
+    VERCEL_ENV: "production",
+    VERCEL_PROJECT_PRODUCTION_URL: "company-valuation-international.vercel.app",
+    VERCEL_URL: "company-valuation-international-build.vercel.app",
+  };
+  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
+  try {
+    Object.assign(process.env, settings);
+    assert.equal(checkoutOrigin(), "https://company-valuation-international.vercel.app");
+    process.env.ORDER_SITE_URL = "https://company-valuation.com/";
+    assert.equal(checkoutOrigin(), "https://company-valuation.com");
+    delete process.env.ORDER_SITE_URL;
+    process.env.VERCEL_ENV = "preview";
+    assert.equal(checkoutOrigin(), "https://company-valuation-international-build.vercel.app");
+    process.env.VERCEL_ENV = "production";
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    assert.throws(checkoutOrigin, /Order site URL is not configured/);
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
 
 test("order context survives Stripe metadata chunks, including Unicode", () => {
   const text = "Yritys 😀 " .repeat(600);

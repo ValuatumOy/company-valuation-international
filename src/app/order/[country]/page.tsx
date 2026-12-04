@@ -3,17 +3,41 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CountryOrder } from "@/components/country-order";
 import { countryBySlug, orderCountries } from "@/lib/order-countries";
-import { ordersEnabled } from "@/lib/orders";
+import { ordersEnabled, testPromotionEnabled } from "@/lib/orders";
 
-type Props = { params: Promise<{ country: string }> };
+type Props = { params: Promise<{ country: string }>; searchParams: Promise<{ cancelled?: string }> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = countryBySlug((await params).country);
   return { title: country ? `Order a ${orderCountries[country].adjective} company valuation report` : "Order a valuation report", robots: { index: false, follow: false } };
 }
-export default async function CountryOrderPage({ params }: Props) {
+export default async function CountryOrderPage({ params, searchParams }: Props) {
   const country = countryBySlug((await params).country);
   if (!country) notFound();
   const spec = orderCountries[country];
-  return <main id="main" className="order-shell"><Link className="text-link" href={spec.back.href}>{spec.back.label}</Link><h1>Value a {spec.adjective} company.</h1><p className="intro">Choose the company, review the forecast and receive an English valuation report. Financial figures retain the company’s reporting currency.</p><CountryOrder country={country} enabled={await ordersEnabled(country)} /></main>;
+  const { cancelled } = await searchParams;
+  const enabled = await ordersEnabled(country);
+  return (
+    <main id="main" className="order-shell">
+      <h1>{spec.adjective} company valuation</h1>
+      <div className="search-layout">
+        <div>
+          <CountryOrder country={country} enabled={enabled} testPromotionEnabled={testPromotionEnabled()} cancelled={cancelled === "1"} />
+        </div>
+        {enabled && (
+          <aside className="offer-aside">
+            <p className="offer-price"><strong>€79</strong> including applicable VAT</p>
+            <ol className="step-list">
+              <li>Choose the company. We check its data.</li>
+              <li>Pay online in euros.</li>
+              <li>Review the revenue and operating-profit forecast. Edit it if you have better figures.</li>
+              <li>Start the report. Read it online and download the PDF.</li>
+            </ol>
+            <p>The report is in English. Figures stay in {spec.currencies.join(" or ")}, the company’s reporting currency.</p>
+            <Link className="text-link" href="/sample-report">Read a sample report</Link>
+          </aside>
+        )}
+      </div>
+    </main>
+  );
 }

@@ -1,40 +1,35 @@
 import Link from "next/link";
 import { Arrow, Mark } from "./icon";
-import { serviceLinks } from "@/lib/site";
+import { company, serviceLinks } from "@/lib/site";
 
 const groups = [
   {
-    title: "Solutions",
+    title: "Value a company",
     links: [
-      ["PDF statement valuation", "/solutions/pdf-based-company-valuation"],
-      ["Manual data input", "/solutions/manual-data-input-company-valuation"],
-      ["Finnish companies", serviceLinks.finland],
       ["Danish companies", "/solutions/danish-company-valuation"],
-      ["International coverage", "/solutions/international-company-valuation"],
+      ["Swedish companies", "/solutions/swedish-company-valuation"],
+      ["Norwegian companies", "/solutions/norwegian-company-valuation"],
+      ["Finnish companies", serviceLinks.finland],
+      ["Other countries", "/solutions/international-company-valuation"],
+      ["From a PDF statement", "/solutions/pdf-based-company-valuation"],
+      ["From your own figures", "/solutions/manual-data-input-company-valuation"],
     ],
   },
   {
-    title: "Explore",
+    title: "Learn",
     links: [
+      ["Sample reports", "/sample-report"],
+      ["Valuation calculator", "/company-valuation-calculator"],
       ["Valuation guides", "/resources"],
       ["Valuation methods", "/resources/company-valuation/methods"],
       ["Why value a company?", "/solutions/why-do-you-need-company-valuation"],
-      [
-        "Key features",
-        "/solutions/manual-data-input-company-valuation/key-features",
-      ],
-      [
-        "User manual",
-        "/solutions/manual-data-input-company-valuation/user-manual",
-      ],
     ],
   },
   {
     title: "Valuatum",
     links: [
-      ["About us", "/about-us"],
+      ["About Valuatum", "/about-us"],
       ["Contact", "/contact-international"],
-      ["Finland: arvonmaaritys.fi", serviceLinks.finland],
       ["Support", "/support"],
       ["Frequently asked questions", "/support/faq"],
     ],
@@ -53,13 +48,8 @@ export function Footer() {
               <small>by Valuatum</small>
             </span>
           </Link>
-          <p>
-            Company valuation software.
-            <br />
-            Valuatum, founded in 2000.
-          </p>
-          <a className="text-link" href="mailto:company-valuation@valuatum.com">
-            Talk to our team <Arrow diagonal />
+          <a className="direct-email" href="mailto:company-valuation@valuatum.com">
+            company-valuation@valuatum.com
           </a>
         </div>
         {groups.map((group) => (
@@ -75,11 +65,8 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="footer-wordmark" aria-hidden="true">
-        business value.
-      </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Valuatum Oy</span>
+        <span>© {new Date().getFullYear()} {company.legalName}, Business ID {company.businessId}, {company.city}, Finland</span>
         <div>
           <Link href="/privacy-policy">Privacy policy</Link>
           <Link href="/security">Security</Link>
@@ -87,7 +74,6 @@ export function Footer() {
             Valuatum.com <Arrow diagonal />
           </a>
         </div>
-        <span>Valuatum Oy, Finland</span>
       </div>
     </footer>
   );
