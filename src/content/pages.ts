@@ -276,7 +276,7 @@ export const contentPages: ContentPage[] = [
         id: "services",
         title: "Our services",
         bullets: [
-          "Company valuation reports in English, on this website.",
+          "Company valuation reports in English, Danish and Swedish, on this website.",
           "Valuatum Estimator, for building a valuation from your own figures.",
           "Arvonmaaritys.fi, for Finnish valuation reports.",
           "CreditReports.dk, for company information and credit reports in Denmark.",
@@ -1456,9 +1456,9 @@ export const contentPages: ContentPage[] = [
     path: "/solutions/danish-company-valuation",
     title: "Danish company valuation",
     description: countryOrderLinksEnabled
-      ? "Order an English valuation report for an eligible Danish company. Search by name or CVR number. €79 including applicable VAT."
+      ? "Order a valuation report in English or Danish for an eligible Danish company. Search by name or CVR number. €79 including applicable VAT."
       : "Request an English valuation report for a Danish company. Search by name or CVR number. Quote within one business day.",
-    intro: "Find the company and get an English valuation report.",
+    intro: "Find the company and get a valuation report.",
     orderCountry: "DK",
     sections: [
       {
@@ -1503,9 +1503,9 @@ export const contentPages: ContentPage[] = [
     path: "/solutions/swedish-company-valuation",
     title: "Swedish company valuation",
     description: countryOrderLinksEnabled
-      ? "Order an English valuation report for an eligible Swedish company, with figures in SEK. €79 including applicable VAT."
+      ? "Order a valuation report in English or Swedish for an eligible Swedish company, with figures in SEK. €79 including applicable VAT."
       : "Request an English valuation report for a Swedish company, with figures in SEK. Quote within one business day.",
-    intro: "Find the company and get an English valuation report.",
+    intro: "Find the company and get a valuation report.",
     orderCountry: "SE",
     sections: [
       {

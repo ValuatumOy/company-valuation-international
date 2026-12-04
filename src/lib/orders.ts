@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { acceptsCurrency, businessId, isOrderCountry, orderCountries, type OrderCompany, type OrderCountry } from "./order-countries.ts";
+import { acceptsCurrency, acceptsLanguage, businessId, isOrderCountry, orderCountries, type OrderCompany, type OrderCountry } from "./order-countries.ts";
 
 export const productTag = "arvonmaaritys_ai_raportti";
 export class OrderError extends Error {}
@@ -38,7 +38,7 @@ export function isApprovedZeroTotalTestSession(session: Stripe.Checkout.Session)
   const configuredPromotionId = process.env.INTERNATIONAL_TEST_PROMOTION_ID?.trim();
   const marked = Boolean(meta && Object.hasOwn(meta, "internalTestPromotion"));
   if (!marked) return false;
-  return Boolean(testPromotionEnabled() && configuredPromotionId && meta?.internalTestPromotion === configuredPromotionId && meta.product === productTag && meta.kind === "existing" && isOrderCountry(meta.country) && meta.reportLanguage === "en" && acceptsCurrency(meta.country, meta.reportCurrency) && session.status === "complete" && session.mode === "payment" && session.currency === "eur" && session.amount_total === 0 && session.amount_subtotal === 7900 && session.total_details?.amount_discount === 7900 && (session.payment_status === "no_payment_required" || session.payment_status === "paid"));
+  return Boolean(testPromotionEnabled() && configuredPromotionId && meta?.internalTestPromotion === configuredPromotionId && meta.product === productTag && meta.kind === "existing" && isOrderCountry(meta.country) && acceptsLanguage(meta.country, meta.reportLanguage) && acceptsCurrency(meta.country, meta.reportCurrency) && session.status === "complete" && session.mode === "payment" && session.currency === "eur" && session.amount_total === 0 && session.amount_subtotal === 7900 && session.total_details?.amount_discount === 7900 && (session.payment_status === "no_payment_required" || session.payment_status === "paid"));
 }
 
 export function checkoutOrigin() {
@@ -97,12 +97,12 @@ export async function fulfilOrderSession(session: Stripe.Checkout.Session) {
   if (!meta || !isOrderCountry(meta.country)) throw new OrderError("This payment is not a valuation-report order.");
   const country = meta.country;
   const markedTestSession = Boolean(meta && Object.hasOwn(meta, "internalTestPromotion"));
-  if ((markedTestSession ? !isApprovedZeroTotalTestSession(session) : session.payment_status !== "paid") || meta.product !== productTag || meta.reportLanguage !== "en" || !acceptsCurrency(country, meta.reportCurrency)) throw new OrderError("This payment is not a valuation-report order.");
+  if ((markedTestSession ? !isApprovedZeroTotalTestSession(session) : session.payment_status !== "paid") || meta.product !== productTag || !acceptsLanguage(country, meta.reportLanguage) || !acceptsCurrency(country, meta.reportCurrency)) throw new OrderError("This payment is not a valuation-report order.");
   const fid = Number(meta.fid);
   if (!Number.isSafeInteger(fid) || fid <= 0 || !orderCountries[country].businessId.test(meta.businessId || "")) throw new OrderError("The paid company could not be identified.");
   const response = await fetch(`${pipelineUrl()}/api/public/checkout-generate`, {
     method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: AbortSignal.timeout(60000),
-    body: JSON.stringify({ country, report_language: "en", business_id: meta.businessId, fid, company_name: meta.companyName, email: session.customer_details?.email || session.customer_email || meta.customerEmail, user_input: readInput(meta), stripe_session_id: session.id, mode: "forecast", website: "" }),
+    body: JSON.stringify({ country, report_language: meta.reportLanguage, business_id: meta.businessId, fid, company_name: meta.companyName, email: session.customer_details?.email || session.customer_email || meta.customerEmail, user_input: readInput(meta), stripe_session_id: session.id, mode: "forecast", website: "" }),
   });
   if (!response.ok) throw new OrderError("Payment was received, but the report could not be opened. Please retry or contact our team with your payment reference.");
   const data = await response.json();

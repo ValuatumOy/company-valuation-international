@@ -33,7 +33,7 @@ export default async function CountryOrderPage({ params, searchParams }: Props) 
               <li>Review the revenue and operating-profit forecast. Edit it if you have better figures.</li>
               <li>Start the report. Read it online and download the PDF.</li>
             </ol>
-            <p>The report is in English. Figures stay in {spec.currencies.join(" or ")}, the company’s reporting currency.</p>
+            <p>The report is in English or {spec.adjective}. Figures stay in {spec.currencies.join(" or ")}, the company’s reporting currency.</p>
             <Link className="text-link" href="/sample-report">Read a sample report</Link>
           </aside>
         )}

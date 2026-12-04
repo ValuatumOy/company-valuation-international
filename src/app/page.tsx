@@ -14,11 +14,11 @@ export const metadata = pageMetadata(
   "/",
 );
 
-const reportPrice = countryOrderLinksEnabled ? "English report, €79" : "English report by quote";
+const reportPrice = (language: string) => countryOrderLinksEnabled ? `English or ${language} report, €79` : "English report by quote";
 
 const countries = [
-  { name: "Denmark", terms: reportPrice, href: countryLinks.DK },
-  { name: "Sweden", terms: reportPrice, href: countryLinks.SE },
+  { name: "Denmark", terms: reportPrice("Danish"), href: countryLinks.DK },
+  { name: "Sweden", terms: reportPrice("Swedish"), href: countryLinks.SE },
   { name: "Norway", terms: "First report free", href: countryLinks.NO },
   { name: "Finland", terms: "Order at arvonmaaritys.fi", href: countryLinks.FI },
 ];

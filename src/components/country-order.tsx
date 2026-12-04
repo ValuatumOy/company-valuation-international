@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { businessId, orderCountries, type OrderCompany, type OrderCountry } from "@/lib/order-countries";
+import { businessId, languageNames, orderCountries, type OrderCompany, type OrderCountry } from "@/lib/order-countries";
 import { CompanyFallback, CompanySearch } from "./company-search";
 import { CountryQuoteSearch } from "./country-quote-search";
 
@@ -41,7 +41,7 @@ export function CountryOrder({ country, enabled, testPromotionEnabled = false, c
     event.preventDefault(); if (!selected || checkingOut) return;
     const form = new FormData(event.currentTarget); setCheckingOut(true); setError("");
     try {
-      const response = await fetch(`/api/order/${spec.slug}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fid: selected.fid, code: businessId(selected.company_code), email: form.get("email"), input: form.get("input"), website: form.get("website"), acknowledged: notices.length > 0, ...(testPromotionEnabled ? { testPromotionCode: form.get("testPromotionCode") } : {}) }) });
+      const response = await fetch(`/api/order/${spec.slug}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fid: selected.fid, code: businessId(selected.company_code), email: form.get("email"), language: form.get("language"), input: form.get("input"), website: form.get("website"), acknowledged: notices.length > 0, ...(testPromotionEnabled ? { testPromotionCode: form.get("testPromotionCode") } : {}) }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (data.notices?.length) { setNotices(data.notices); setCheckingOut(false); return; }
@@ -76,6 +76,7 @@ export function CountryOrder({ country, enabled, testPromotionEnabled = false, c
       {selected && (
         <form className="order-form" onSubmit={checkout} key={selected.fid}>
           <label className="form-field">Email for this order<input name="email" type="email" autoComplete="email" required maxLength={200} readOnly={checkingOut} /></label>
+          <label className="form-field">Report language<select name="language" defaultValue="en" disabled={checkingOut}>{spec.languages.map((language) => <option key={language} value={language}>{languageNames[language]}</option>)}</select></label>
           <label className="form-field">Company context or valuation assumptions (optional)<textarea name="input" rows={3} maxLength={4000} readOnly={checkingOut} /></label>
           {testPromotionEnabled && <label className="form-field">Internal TEST promotion code<input name="testPromotionCode" autoComplete="off" maxLength={100} readOnly={checkingOut} /></label>}
           <label className="sr-only" aria-hidden="true">Leave empty<input name="website" tabIndex={-1} autoComplete="off" /></label>

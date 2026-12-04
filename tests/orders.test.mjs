@@ -92,3 +92,13 @@ test("short history and a negative cash-flow value are disclosed before payment"
   assert.match(notices[1], /equity value of 0/);
   assert.match(orderNotices({ ...base, actual_years: [2025] })[0], /Only one financial year is available for this company \(2025\)/);
 });
+
+test("each order country accepts English and its own report language only", async () => {
+  const { acceptsLanguage } = await import("../src/lib/order-countries.ts");
+  assert.equal(acceptsLanguage("DK", "da"), true);
+  assert.equal(acceptsLanguage("SE", "sv"), true);
+  assert.equal(acceptsLanguage("DK", "en"), true);
+  assert.equal(acceptsLanguage("DK", "sv"), false);
+  assert.equal(acceptsLanguage("SE", "fi"), false);
+  assert.equal(acceptsLanguage("SE", undefined), false);
+});

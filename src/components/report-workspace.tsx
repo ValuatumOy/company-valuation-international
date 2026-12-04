@@ -238,7 +238,7 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
             {privateLink}
           </div>
           {errorMessage}
-          <iframe className="report-frame" sandbox="allow-popups" referrerPolicy="no-referrer" title="English company valuation report" srcDoc={html} />
+          <iframe className="report-frame" sandbox="allow-popups" referrerPolicy="no-referrer" title="Company valuation report" srcDoc={html} />
           <form className="contact-form" id="refine" onSubmit={event => refine(event, extraReview)}>
             <h3>Refine the report</h3>
             <p>Answer a question or add company information. Figures change only when the model and your confirmed assumptions support it.</p>
