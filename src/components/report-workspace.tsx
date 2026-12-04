@@ -12,7 +12,9 @@ const parseForecastValue = (value: string) => {
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
 };
-const draftOf = (forecast: Forecast): ForecastDraft => ({ years: [...forecast.years], net_sales: forecast.net_sales.map(value => String(value / 1000)), ebit: forecast.ebit.map(value => String(value / 1000)) });
+// Source figures are thousands with float noise; show millions to the nearest thousand.
+const millions = (value: number) => Number((value / 1000).toFixed(3));
+const draftOf = (forecast: Forecast): ForecastDraft => ({ years: [...forecast.years], net_sales: forecast.net_sales.map(value => String(millions(value))), ebit: forecast.ebit.map(value => String(millions(value))) });
 type Question = { id: string; question: string; why_it_matters?: string };
 type ReportInput = { meta?: { country_code?: string; currency?: string; company_name?: string }; forecast?: Forecast; clarification_requests?: Question[] };
 type Run = { status: string; params?: { country_code?: string; source_currency?: string }; input_data?: ReportInput; results?: { order: number; parsed_json?: ReportInput }[]; report?: { meta?: { company_name?: string }; clarification_requests?: { id: string; question: string; why_it_matters?: string }[] } };
@@ -53,6 +55,9 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
     if (!isOrderCountry(country)) throw new Error("This page is for reports ordered on this website. Open your report through the service where you ordered it.");
     setRun(next);
     if (next.status === "awaiting_forecast" && source?.forecast) setForecast(previous => previous || draftOf(source.forecast!));
+    // Stage 0 ends as "ok" for a moment before the backend parks it at awaiting_forecast.
+    const written = !!next.results?.some(result => result.order >= 1);
+    if (["ok", "validation_failed"].includes(next.status) && !written) return "running";
     if (["ok", "validation_failed"].includes(next.status)) {
       const report = await fetch(`/api/report/${rid}/report.html`, { headers: headers(), cache: "no-store" });
       if (!report.ok) throw new Error("The report is ready, but its report page could not be loaded. Retry to check again.");
@@ -102,7 +107,7 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
     const source = input?.forecast;
     const edits = forecast.years.flatMap((year, i) => (["net_sales", "ebit"] as const).filter(variable => {
       const originalValue = source?.[variable]?.[i];
-      return originalValue === undefined || originalValue / 1000 !== (variable === "net_sales" ? netSales[i] : ebit[i]);
+      return originalValue === undefined || millions(originalValue) !== (variable === "net_sales" ? netSales[i] : ebit[i]);
     }).map(variable => ({ varname: variable === "net_sales" ? "ns" : "ebit", year, value: variable === "net_sales" ? netSales[i] : ebit[i] })));
     try {
       const response = await fetch(`${pipelineBaseUrl}/api/runs/${rid}/generate-forecast`, { method: "POST", headers: headers(), body: JSON.stringify({ forecast_edits: edits }) });
@@ -152,7 +157,9 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
   const editable = run?.status === "awaiting_forecast" && !!forecast && isOrderCountry(runCountry) && acceptsCurrency(runCountry, currency);
   const invalid = !!forecast && [...forecast.net_sales, ...forecast.ebit].some(value => parseForecastValue(value) === null);
   const changed = !!forecast && !!original && JSON.stringify(forecast) !== JSON.stringify(draftOf(original));
-  const preparing = !!run && !loadFailed && !["awaiting_forecast", "ok", "validation_failed", "error"].includes(run.status);
+  const written = !!run?.results?.some(result => result.order >= 1);
+  const finished = !!run && ["ok", "validation_failed"].includes(run.status) && written;
+  const preparing = !!run && !loadFailed && !finished && !["awaiting_forecast", "error"].includes(run.status);
   const email = <a className="direct-email" href="mailto:company-valuation@valuatum.com">company-valuation@valuatum.com</a>;
   const errorMessage = error && <p role="alert" className="order-error">{error}</p>;
   const privateLink = (
@@ -222,7 +229,7 @@ export function ReportWorkspace({ pipelineBaseUrl }: { pipelineBaseUrl: string }
       )}
       {run?.status === "error" && <p role="alert">The report could not be completed. Email {email} with your order reference. You do not need to pay again.</p>}
       {run?.status === "validation_failed" && <p role="alert" className="order-notices">This report needs further review. Read its limitations and contact {email} before using the result.</p>}
-      {run && ["ok", "validation_failed"].includes(run.status) && !html && !loadFailed && <p role="status">Loading your report…</p>}
+      {finished && !html && !loadFailed && <p role="status">Loading your report…</p>}
       {html && (
         <>
           <div className="order-actions">
