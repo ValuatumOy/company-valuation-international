@@ -83,6 +83,87 @@ try {
         path: path.join(screenshots, `hero-${viewport.width}.png`),
       });
     }
+    await page.goto(`${base}/business-purchase-offer-calculator`, { waitUntil: "networkidle" });
+    const offerPageUrl = page.url();
+    const storageBefore = await page.evaluate(() => JSON.stringify({
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+    }));
+    const amountRequests = [];
+    page.on("request", (request) => amountRequests.push(`${request.url()}\n${request.postData() || ""}`));
+    const offer = page.locator('input[name="offeredAmount"]');
+    const ebitda = page.locator('input[name="adjustedEbitda"]');
+    const cash = page.locator('input[name="cash"]');
+    const debt = page.locator('input[name="interestBearingDebt"]');
+    await offer.fill("1000000");
+    await ebitda.fill("200000");
+    await cash.fill("100000");
+    await debt.fill("300000");
+    let breakdown = await page.locator(".calculator-summary").innerText();
+    assert.match(breakdown, /Net debt\s*-?200,000/);
+    assert.match(breakdown, /Enterprise value\s*1,200,000/);
+    assert.match(breakdown, /Equity value\s*1,000,000/);
+    assert.match(breakdown, /EV\/EBITDA\s*6\.00×/);
+    assert.equal(await page.locator(".calculator-bridge h3").innerText(), "Equity value to enterprise value");
+    assert.match(await page.locator(".calculator-equation").innerText(), /1,000,000 \+ 300,000 − 100,000 = 1,200,000/);
+    assert.equal(await page.locator(".calculator-equation").count(), 1);
+    assert.equal(await page.locator(".calculator-next-steps a").nth(0).getAttribute("href"), "/order/denmark");
+    assert.equal(await page.locator(".calculator-next-steps a").nth(1).getAttribute("href"), "/order/sweden");
+    assert.match(await page.locator(".calculator-next-steps a").nth(0).innerText(), /Denmark · €79/);
+    assert.match(await page.locator(".calculator-next-steps a").nth(1).innerText(), /Sweden · €79/);
+    assert.equal(await page.locator(".calculator-next-steps a").nth(5).getAttribute("href"), "/company-valuation-calculator");
+    assert.equal(await ebitda.getAttribute("type"), "text", "signed EBITDA stays usable on mobile keyboards");
+
+    await page.getByRole("radio", { name: /Enterprise value before net debt/ }).check();
+    await offer.fill("1200000");
+    breakdown = await page.locator(".calculator-summary").innerText();
+    assert.match(breakdown, /Enterprise value\s*1,200,000/);
+    assert.match(breakdown, /Equity value\s*1,000,000/);
+    assert.equal(await page.locator(".calculator-bridge h3").innerText(), "Enterprise value to equity value");
+    assert.match(await page.locator(".calculator-equation").innerText(), /1,200,000 − 300,000 \+ 100,000 = 1,000,000/);
+
+    await page.getByRole("radio", { name: /Price for 100% of the shares/ }).check();
+    await offer.fill("1000000");
+    await ebitda.fill("100000");
+    await cash.fill("300000");
+    await debt.fill("100000");
+    breakdown = await page.locator(".calculator-summary").innerText();
+    assert.match(breakdown, /Net debt\s*-200,000/);
+    assert.match(breakdown, /Enterprise value\s*800,000/);
+    assert.match(breakdown, /Equity value\s*1,000,000/);
+    assert.match(breakdown, /EV\/EBITDA\s*8\.00×/);
+
+    await ebitda.fill("-100000");
+    assert.match(await page.locator(".calculator-summary").innerText(), /EV\/EBITDA\s*Not shown/);
+    assert.match(await page.locator(".calculator-result").innerText(), /Adjusted EBITDA is not above zero/);
+    await ebitda.fill("0");
+    assert.match(await page.locator(".calculator-result").innerText(), /Adjusted EBITDA is not above zero/);
+
+    await offer.fill("50");
+    await ebitda.fill("100");
+    await cash.fill("100");
+    await debt.fill("0");
+    assert.match(await page.locator(".calculator-summary").innerText(), /Enterprise value\s*-50/);
+    assert.match(await page.locator(".calculator-result").innerText(), /implied enterprise value is below zero/);
+    assert.match(await page.locator(".calculator-result").innerText(), /Enterprise value is negative/);
+
+    await offer.fill("-1");
+    assert.match(await page.locator(".calculator-result").innerText(), /must be zero or more/);
+    assert.equal(new URL(page.url()).pathname, new URL(offerPageUrl).pathname);
+    assert.equal(new URL(page.url()).search, "");
+    assert.equal(new URL(page.url()).hash, "");
+    assert.equal(await page.evaluate(() => JSON.stringify({
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+    })), storageBefore);
+    const sentAmounts = ["1000000", "200000", "300000", "1200000", "-100000", "9e307"];
+    assert.equal(amountRequests.some((request) => sentAmounts.some((amount) => request.includes(amount))), false);
+    const calculatorAudit = await checkPage(page, policy);
+    assert.equal(
+      calculatorAudit.findings.length,
+      0,
+      `${viewport.width}px: offer calculator accessibility findings: ${calculatorAudit.findings.map((f) => `${f.rule}: ${f.message}`).join("\n")}`,
+    );
     await page.goto(`${base}/contact-international`);
     assert.equal(
       await page.locator("form").evaluate((form) => form.checkValidity()),
@@ -171,7 +252,7 @@ try {
   assert.deepEqual(putBodies, ["PUT", "PUT"]);
   await pdfPage.close();
   console.log(
-    `Passed: PDF drop validation, drag-and-drop upload, Norwegian register fetch and registration hand-off; repeated valuation anchor navigation, hero report link, FAQ, mobile menu, contact validation and lintapple at ${policy.viewports.map((v) => v.width).join(", ")}px.`,
+    `Passed: offer value directions, net cash, signed and zero EBITDA, negative values, order links and privacy checks; PDF drop, Norwegian register, navigation, contact validation and lintapple at ${policy.viewports.map((v) => v.width).join(", ")}px.`,
   );
 } finally {
   await browser.close();

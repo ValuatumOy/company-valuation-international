@@ -88,6 +88,7 @@ const searchTitles: Record<string, string> = {
   "/support": "Company Valuation Support",
   "/about-us": "About Valuatum Oy: Company Details and History",
   "/company-valuation-calculator": "Company Valuation Calculator (EV/EBITDA)",
+  "/business-purchase-offer-calculator": "Business Purchase Offer Calculator: Enterprise and Equity Value",
   "/contact-finland": "Finnish Valuation Enquiries: arvonmaaritys.fi",
   "/contact-international": "Request an International Company Valuation",
   "/solutions/manual-data-input-company-valuation/key-features":

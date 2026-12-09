@@ -14,6 +14,7 @@ import { NorwegianAccounts } from "./norwegian-accounts";
 import { OfferFacts } from "./offer-facts";
 import { PdfDrop } from "./pdf-drop";
 import { ValuationCalculator } from "./valuation-calculator";
+import { BusinessOfferCalculator } from "./offer-calculator";
 import { CountryQuoteSearch } from "./country-quote-search";
 
 const actions: Record<string, { label: string; href: string }> = {
@@ -173,6 +174,7 @@ export function ContentPageView({ page }: { page: ContentPage }) {
         {isArticle && <p>By <Link href="/about-us">Valuatum Oy</Link></p>}
         <PageTool page={page} />
         {page.path === "/company-valuation-calculator" && <ValuationCalculator />}
+        {page.path === "/business-purchase-offer-calculator" && <BusinessOfferCalculator />}
         {action && (
           <div className="actions">
             <a

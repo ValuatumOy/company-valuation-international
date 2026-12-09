@@ -368,7 +368,55 @@ export const contentPages: ContentPage[] = [
       },
     ],
     kind: "solution",
-    related: ["/resources/company-valuation/methods", "/resources/company-valuation/what-is-company-valuation"],
+    related: [
+      "/resources/company-valuation/methods",
+      "/resources/company-valuation/what-is-company-valuation",
+      "/business-purchase-offer-calculator",
+    ],
+  },
+  {
+    path: "/business-purchase-offer-calculator",
+    title: "Business purchase offer calculator",
+    description:
+      "Free business purchase offer calculator. Convert between 100% equity and enterprise value using adjusted EBITDA, cash and interest-bearing debt.",
+    intro:
+      "See the enterprise value and equity value implied by a business purchase offer, cash and interest-bearing debt.",
+    sections: [
+      {
+        id: "choose-the-offer-basis",
+        title: "Choose what the offer represents",
+        paragraphs: [
+          "Choose a price for 100% of the shares, which is an equity value, or an enterprise value before net debt. Use figures for the same company, ownership scope and date.",
+          "Net debt is interest-bearing debt minus cash.",
+        ],
+      },
+      {
+        id: "the-value-bridge",
+        title: "How equity value and enterprise value relate",
+        paragraphs: [
+          "For an equity offer, enterprise value = equity value + interest-bearing debt − cash. For an enterprise value offer, equity value = enterprise value − interest-bearing debt + cash.",
+          "The EV/EBITDA multiple divides enterprise value by adjusted EBITDA. It is shown when adjusted EBITDA is positive and enterprise value is zero or more.",
+        ],
+      },
+      {
+        id: "before-comparing-offers",
+        title: "Before comparing offers",
+        paragraphs: [
+          "Use the result to check the arithmetic in the offer. A company valuation assesses future cash flows and risk.",
+        ],
+        bullets: [
+          "Confirm the offer and financial figures cover the same company, ownership scope, date and currency.",
+          "Check how the terms handle cash, debt-like items, working capital and taxes.",
+          "Check which costs and one-off items were adjusted when calculating EBITDA.",
+        ],
+      },
+    ],
+    kind: "solution",
+    related: [
+      "/company-valuation-calculator",
+      "/resources/company-valuation/methods",
+      "/resources/company-valuation/what-is-company-valuation",
+    ],
   },
   {
     path: "/privacy-policy",
@@ -695,6 +743,10 @@ export const contentPages: ContentPage[] = [
             label: "PDF-Based Valuation",
             href: "/solutions/pdf-based-company-valuation",
           },
+          {
+            label: "Calculate the value bridge implied by a purchase offer",
+            href: "/business-purchase-offer-calculator",
+          },
         ],
       },
       {
@@ -832,6 +884,9 @@ export const contentPages: ContentPage[] = [
         title: "When multiples work best",
         paragraphs: [
           "Multiples are useful when there are comparable public companies and the target’s financial figures can be compared with theirs. They are often used as benchmarks in acquisition discussions.",
+        ],
+        links: [
+          { label: "Use the free business purchase offer calculator", href: "/business-purchase-offer-calculator" },
         ],
       },
       {
@@ -1672,6 +1727,9 @@ export const contentPages: ContentPage[] = [
         paragraphs: [
           "A valuation gives buyers and sellers an estimate to discuss before agreeing a price. Both parties can review the financial data, forecasts and assumptions behind it.",
           "An owner preparing to sell can use a valuation to assess offers. A buyer considering several targets can compare them using consistent methods and assumptions.",
+        ],
+        links: [
+          { label: "Calculate the equity and enterprise value implied by an offer", href: "/business-purchase-offer-calculator" },
         ],
       },
       {

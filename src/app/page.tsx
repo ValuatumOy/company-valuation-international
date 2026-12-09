@@ -27,6 +27,7 @@ const otherRoutes = [
   { name: "I have a PDF statement", terms: "First report free", href: "/solutions/pdf-based-company-valuation" },
   { name: "I have the figures", terms: "Enter them yourself", href: "/solutions/manual-data-input-company-valuation" },
   { name: "I want a rough estimate", terms: "Free calculator", href: "/company-valuation-calculator" },
+  { name: "I have a purchase offer", terms: "Free offer calculator", href: "/business-purchase-offer-calculator" },
   { name: "Another country", terms: "Quote in one business day", href: "/solutions/international-company-valuation" },
 ];
 

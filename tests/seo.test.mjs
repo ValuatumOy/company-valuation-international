@@ -12,6 +12,14 @@ test("generic and compatibility pages receive distinct descriptive search titles
   assert.equal(canonicalUrl("/support"), "https://company-valuation.com/support");
 });
 
+test("business offer calculator is a concise canonical sitemap page with a path to the range calculator", () => {
+  const page = contentPages.find((item) => item.path === "/business-purchase-offer-calculator");
+  assert.ok(page);
+  assert.ok(page.description.length <= 160);
+  assert.ok(page.related?.includes("/company-valuation-calculator"));
+  assert.equal(pageMetadata(page.title, page.description, page.path).alternates?.canonical, "https://company-valuation.com/business-purchase-offer-calculator");
+});
+
 test("resource collections and guides have distinct schema roles and accurate parent trails", () => {
   const resource = contentPages.find((page) => page.path === "/resources");
   const guide = contentPages.find((page) => page.path.endsWith("/methods"));

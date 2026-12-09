@@ -20,6 +20,7 @@ const groups = [
     links: [
       ["Sample reports", "/sample-report"],
       ["Valuation calculator", "/company-valuation-calculator"],
+      ["Offer calculator", "/business-purchase-offer-calculator"],
       ["Valuation guides", "/resources"],
       ["Valuation methods", "/resources/company-valuation/methods"],
       ["Why value a company?", "/solutions/why-do-you-need-company-valuation"],

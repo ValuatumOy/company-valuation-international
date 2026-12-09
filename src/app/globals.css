@@ -2541,6 +2541,157 @@ h2 {
 .calculator-result .text-link {
   color: inherit;
 }
+.offer-calculator .search-panel {
+  display: grid;
+  gap: 18px;
+}
+.offer-calculator .calculator-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.offer-basis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.offer-basis legend {
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.offer-basis-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.offer-basis-choice:focus-within {
+  outline: 2px solid #2d848e;
+  outline-offset: 2px;
+}
+.offer-basis-choice input {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+.offer-inputs {
+  gap: 16px;
+}
+.offer-inputs .form-field {
+  min-width: 0;
+}
+.offer-inputs input {
+  font-variant-numeric: tabular-nums;
+}
+.offer-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.offer-field-label > span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.calculator-field-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.offer-calculator .calculator-result {
+  width: 100%;
+  align-content: start;
+}
+.calculator-summary {
+  width: 100%;
+  gap: 10px;
+}
+.calculator-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, .16);
+}
+.calculator-summary dt {
+  color: rgba(255, 255, 255, .82);
+  font-size: 14px;
+}
+.calculator-summary dd {
+  margin: 0;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.calculator-bridge {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+}
+.calculator-bridge h3,
+.calculator-next-steps h3 {
+  font-size: 16px;
+}
+.calculator-equation {
+  font-size: 14px !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.calculator-next-steps {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+}
+.calculator-next-steps h3 {
+  margin-bottom: 8px;
+}
+.calculator-next-steps a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .16);
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.calculator-next-steps a:hover {
+  color: var(--mint);
+}
+.calculator-result .calculator-privacy {
+  max-width: 50ch;
+  color: rgba(255, 255, 255, .82);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .offer-basis {
+    grid-template-columns: 1fr;
+  }
+}
 .article-section .company-facts {
   grid-template-columns: 1fr 1fr;
   margin-bottom: 18px;
