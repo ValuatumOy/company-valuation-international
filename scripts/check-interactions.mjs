@@ -111,7 +111,7 @@ try {
     assert.equal(await page.locator(".calculator-next-steps a").nth(1).getAttribute("href"), "/order/sweden");
     assert.match(await page.locator(".calculator-next-steps a").nth(0).innerText(), /Denmark · €79/);
     assert.match(await page.locator(".calculator-next-steps a").nth(1).innerText(), /Sweden · €79/);
-    assert.equal(await page.locator(".calculator-next-steps a").nth(5).getAttribute("href"), "/company-valuation-calculator");
+    assert.equal(await page.locator('.related-pages a[href="/company-valuation-calculator"]').count(), 1);
     assert.equal(await ebitda.getAttribute("type"), "text", "signed EBITDA stays usable on mobile keyboards");
 
     await page.getByRole("radio", { name: /Enterprise value before net debt/ }).check();
@@ -135,9 +135,9 @@ try {
 
     await ebitda.fill("-100000");
     assert.match(await page.locator(".calculator-summary").innerText(), /EV\/EBITDA\s*Not shown/);
-    assert.match(await page.locator(".calculator-result").innerText(), /Adjusted EBITDA is not above zero/);
+    assert.match(await page.locator(".calculator-result").innerText(), /EV\/EBITDA is shown only when adjusted EBITDA is above zero/);
     await ebitda.fill("0");
-    assert.match(await page.locator(".calculator-result").innerText(), /Adjusted EBITDA is not above zero/);
+    assert.match(await page.locator(".calculator-summary").innerText(), /EV\/EBITDA\s*Not shown/);
 
     await offer.fill("50");
     await ebitda.fill("100");
@@ -145,7 +145,7 @@ try {
     await debt.fill("0");
     assert.match(await page.locator(".calculator-summary").innerText(), /Enterprise value\s*-50/);
     assert.match(await page.locator(".calculator-result").innerText(), /implied enterprise value is below zero/);
-    assert.match(await page.locator(".calculator-result").innerText(), /Enterprise value is negative/);
+    assert.match(await page.locator(".calculator-summary").innerText(), /EV\/EBITDA\s*Not shown/);
 
     await offer.fill("-1");
     assert.match(await page.locator(".calculator-result").innerText(), /must be zero or more/);

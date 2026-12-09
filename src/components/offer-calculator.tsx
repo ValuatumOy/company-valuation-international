@@ -49,7 +49,7 @@ export function BusinessOfferCalculator() {
       <div className="search-panel">
         <h2>Offer and financial figures</h2>
         <p className="calculator-intro">
-          Free to use. Enter all amounts in one currency.
+          Free to use. Enter all amounts in the same currency.
         </p>
         <fieldset className="offer-basis">
           <legend>What does the offer represent?</legend>
@@ -106,7 +106,7 @@ export function BusinessOfferCalculator() {
       </div>
 
       <div className="calculator-result">
-        <h2>Offer value breakdown</h2>
+        <h2>Offer calculation</h2>
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{liveResult}</p>
         {result.status === "incomplete" ? (
           <p>Enter the offer, adjusted EBITDA, cash and interest-bearing debt to see both values.</p>
@@ -155,7 +155,7 @@ export function BusinessOfferCalculator() {
             </nav>
           </>
         )}
-        <p className="calculator-privacy">The calculator keeps your figures in this page while it’s open.</p>
+        <p className="calculator-privacy">Your figures stay in your browser while you use the calculator.</p>
       </div>
     </section>
   );

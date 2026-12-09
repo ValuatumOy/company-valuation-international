@@ -378,36 +378,31 @@ export const contentPages: ContentPage[] = [
     path: "/business-purchase-offer-calculator",
     title: "Business purchase offer calculator",
     description:
-      "Free business purchase offer calculator. Convert between 100% equity and enterprise value using adjusted EBITDA, cash and interest-bearing debt.",
+      "Use this free calculator to check the enterprise value, total equity value and EV/EBITDA implied by a business purchase offer.",
     intro:
-      "See the enterprise value and equity value implied by a business purchase offer, cash and interest-bearing debt.",
+      "Use the offer price, cash and debt to work out both enterprise value and the price for all shares.",
     sections: [
       {
         id: "choose-the-offer-basis",
-        title: "Choose what the offer represents",
+        title: "Check which value the offer quotes",
         paragraphs: [
-          "Choose a price for 100% of the shares, which is an equity value, or an enterprise value before net debt. Use figures for the same company, ownership scope and date.",
-          "Net debt is interest-bearing debt minus cash.",
+          "Check whether the offer quotes the price for all shares or an enterprise value before net debt. Net debt is interest-bearing debt minus cash.",
         ],
       },
       {
         id: "the-value-bridge",
         title: "How equity value and enterprise value relate",
         paragraphs: [
-          "For an equity offer, enterprise value = equity value + interest-bearing debt − cash. For an enterprise value offer, equity value = enterprise value − interest-bearing debt + cash.",
-          "The EV/EBITDA multiple divides enterprise value by adjusted EBITDA. It is shown when adjusted EBITDA is positive and enterprise value is zero or more.",
+          "Add net debt to the price for all shares to get enterprise value. If your offer quotes enterprise value, subtract net debt to get the price for all shares.",
+          "To get EV/EBITDA, divide enterprise value by adjusted EBITDA. The calculator shows the multiple when adjusted EBITDA is positive and enterprise value is zero or higher.",
         ],
       },
       {
         id: "before-comparing-offers",
         title: "Before comparing offers",
         paragraphs: [
-          "Use the result to check the arithmetic in the offer. A company valuation assesses future cash flows and risk.",
-        ],
-        bullets: [
-          "Confirm the offer and financial figures cover the same company, ownership scope, date and currency.",
-          "Check how the terms handle cash, debt-like items, working capital and taxes.",
-          "Check which costs and one-off items were adjusted when calculating EBITDA.",
+          "Use figures for the same company, ownership scope, date and currency. Read how each offer treats cash, debt-like items, working capital and taxes. Ask which costs and one-off items were adjusted when calculating EBITDA.",
+          "A valuation report estimates the company’s value based on expected cash flows and risk.",
         ],
       },
     ],
@@ -744,7 +739,7 @@ export const contentPages: ContentPage[] = [
             href: "/solutions/pdf-based-company-valuation",
           },
           {
-            label: "Calculate the value bridge implied by a purchase offer",
+            label: "Use the business purchase offer calculator",
             href: "/business-purchase-offer-calculator",
           },
         ],
